@@ -218,6 +218,10 @@ h1{font-size:64px;color:#ffd23f;text-shadow:0 5px 0 #b3367a}h2{color:#ffd23f}
 .home .play{padding:min(14px,1.8dvh) 0;font-size:24px;align-self:stretch}.home .soon{padding:6px 12px;align-self:stretch}
 .home .tiles{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px;align-self:stretch;margin:0}.home .tiles button{min-width:0;padding:5px 2px;font-size:10.5px;line-height:1.25;border-radius:12px}
 .home .tiles b{font-size:20px;height:24px;display:flex;align-items:center;justify-content:center}.home .tiles .bars i{width:8px}.home>small{font-size:10px}.home .tiles>button{grid-column:auto!important;width:auto!important;min-height:0!important;height:auto!important;aspect-ratio:auto!important;margin:0!important;white-space:normal}
+.home .who{align-self:flex-start!important}
+.bTabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.bTabs button{padding:7px 2px;font-size:12px}.bTabs .on{outline:2px solid #ffd23f}
+.clRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#0005;margin:4px 0}#cl input{padding:10px;border-radius:10px;font:inherit;text-align:center;max-width:100%}
+.win{text-align:center}.win h2{font-size:23px;margin:0}.prize75{padding:9px;border-radius:14px;border:2px solid #c9d3e0;background:#0005;font-size:20px}.hadith{padding:10px 12px;border-radius:14px;border:1px solid #ffd23f77;background:#0004;font-size:14px;line-height:1.9}.hadith p{margin:2px 0}.hadith .matn{color:#ffe58a;font-size:15px}.hadith small{opacity:.8}.sharhBtn{align-self:center;padding:5px 16px!important;font-size:13px!important;border-radius:20px}
 </style>
 </head>
 <body>
@@ -540,8 +544,8 @@ function home(){weekly();run=false;items=[];fx=[];shield=shake=0;draw();
  <div><h1 class="logo">معينات</h1><button class="pill rankbtn" onclick="tiers()">${special(total)||`التصنيف: ${rank(total)} (${total})`}</button></div>
  <canvas id="hero" width="520" height="440" aria-hidden="true"></canvas>
  <button class="play" onclick="start()">▶ العب</button>
- <button class="soon" onclick="brickMode()"><b>🚀 الطور الثاني</b><span>تكسير الخشب · المرحلة 1</span></button>
- <div class="tiles"><button onclick="shop()"><b class="bars"><i></i><i></i><i></i></b>السكنات</button><button onclick="records()"><b>🏆</b>أفضل 100</button><button onclick="store()"><b>📦</b>المخزن${load('inv',0)?` (${load('inv',0)})`:''}</button><button onclick="codes()"><b>🔑</b>الكودات</button><button onclick="quests()"><b>📋</b>المهام${ready()?` (${ready()})`:''}</button><button onclick="helpers(0)"><b>🛒</b>المتجر</button><button onclick="helpers(1)"><b><svg class="hico" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 7v8c0 8-5 13-12 15C9 28 4 23 4 15V7z" fill="#38c8ff" stroke="#fff" stroke-width="2"/><path d="M18 7 10 18h5l-1 8 8-12h-5z" fill="#ffd23f"/></svg></b>تطوير المساعدات</button><button onclick="daily()"><b>🎁</b>الهدية اليومية${giftReady()?' <i class="dot"></i>':''}</button><button onclick="help()"><b>❔</b>طريقة اللعب</button><button onclick="audio()"><b>🔊</b>الصوت</button></div>
+ <button class="soon" onclick="brickStages()"><b>🚀 الطور الثاني</b><span>تكسير الخشب · المرحلة 1</span></button>
+ <div class="tiles"><button onclick="shop()"><b class="bars"><i></i><i></i><i></i></b>السكنات</button><button onclick="records()"><b>🏆</b>أفضل 100</button><button onclick="clan()"><b>🛡️</b>الكلان</button><button onclick="store()"><b>📦</b>المخزن${load('inv',0)?` (${load('inv',0)})`:''}</button><button onclick="codes()"><b>🔑</b>الكودات</button><button onclick="quests()"><b>📋</b>المهام${ready()?` (${ready()})`:''}</button><button onclick="helpers(0)"><b>🛒</b>المتجر</button><button onclick="helpers(1)"><b><svg class="hico" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 7v8c0 8-5 13-12 15C9 28 4 23 4 15V7z" fill="#38c8ff" stroke="#fff" stroke-width="2"/><path d="M18 7 10 18h5l-1 8 8-12h-5z" fill="#ffd23f"/></svg></b>تطوير المساعدات</button><button onclick="daily()"><b>🎁</b>الهدية اليومية${giftReady()?' <i class="dot"></i>':''}</button><button onclick="help()"><b>❔</b>طريقة اللعب</button><button onclick="audio()"><b>🔊</b>الصوت</button></div>
  <small>من صنع المحطمون</small></div>`);
  const v=$('hero'),g=v.getContext('2d');(function anim(){if(!v.isConnected)return;const T=performance.now()/1000;g.clearRect(0,0,520,440);
   g.strokeStyle='#ffffff2e';g.lineWidth=3;g.beginPath();g.ellipse(260,220,210,150,0,0,7);g.stroke();
@@ -606,6 +610,7 @@ async function syncCloud(user){
   await ref.set(merged,{merge:true});
   if(best>0){
     await db.doc('scores/'+u.uid).set({name:merged.name,score:best},{merge:true});
+    await db.doc('scores/'+u.uid).set({combo:load('combos',[])[0]||0,level:load('bestLvl',0),silver:bank,gold:goldBank},{merge:true}).catch(()=>{});
   }
   return true;
 }
@@ -655,9 +660,9 @@ function editName(t=pTab){pTab=t;show(`<div class="card"><h2>البروفايل<
  :`<div class="faces"><button class="${bronzeOn?'on':''}${bronzeOwn()?'':' no'}" ${bronzeOwn()?`onclick="setRing('bronze')"`:'disabled'}><span class="brz"></span><span>برونزية</span><small>${bronzeOn?'✓ مختار':bronzeOwn()?'اختر':'🔒 جائزة متقن'}</small></button><button class="${!hasFrame()&&!bronzeOn?'on':''}" onclick="setRing(false)"><span class="none"></span><span>بدون</span><small>${!hasFrame()&&!bronzeOn?'✓ مختار':'اختر'}</small></button>
  <button class="${hasFrame()?'on':''}${owned.includes(7)?'':' no'}" ${owned.includes(7)?'onclick="setRing(true)"':'disabled'}><img class="thumb" src="${ring()}" alt=""><span>ساكورا</span><small>${hasFrame()?'✓ مختار':owned.includes(7)?'اختر':'🔒 تُفتح بالكود'}</small></button></div>`}
  <button class="go" onclick="home()">رجوع</button></div>`);$('nm').value=pname}
-function records(){show(`<div class="card"><h2>🏆 أفضل 100</h2><p>أفضل نتيجة لك: ${best}</p>
- <small>يظهر اسمك ونتيجتك للاعبين الآخرين</small>
- <button class="alt" onclick="login()">الدخول بحساب Google</button>
+let bTab='score';
+function records(t=bTab){bTab=t;show(`<div class="card"><h2>🏆 أفضل 100</h2><div class="bTabs">${[['score','النقاط'],['combo','الكومبو'],['level','المستوى'],['silver','الفضة'],['gold','الذهب']].map(a=>`<button class="${a[0]==t?'on':''}" onclick="records('${a[0]}')">${a[1]}</button>`).join('')}</div>
+ <small>يظهر اسمك ونتيجتك للاعبين الآخرين</small><button class="alt" onclick="login()">الدخول بحساب Google</button>
  <div id="list">جارٍ التحميل</div><button class="go" onclick="home()">رجوع</button></div>`);board()}
 async function join(){const v=$('nm').value.trim();pname=v;save('name',v);const n=await net;
  let ok=await send();if(ok&&n&&best&&!v)ok=await n.db.doc('scores/'+n.id).set({name:acct,score:best},{merge:true}).then(()=>true,()=>false);
@@ -665,11 +670,11 @@ async function join(){const v=$('nm').value.trim();pname=v;save('name',v);const 
 async function board(){const el=$('list');if(!el)return;const n=await net;
  if(!n){el.textContent='اللوحة المشتركة غير متاحة هنا. سجّل الدخول بحساب Google.';return}
  await send();
- try{const q=await n.db.collection('scores').orderBy('score','desc').limit(100).get();
+ try{const q=await n.db.collection('scores').orderBy(bTab,'desc').limit(100).get();
   el.textContent=q.docs.length?'':'لا توجد نتائج بعد';
   q.docs.forEach((d,i)=>{const v=d.data(),row=document.createElement('div');row.className='row';
    if(d.id===n.id)row.style.border='2px solid #ffd23f';
-   for(const t of [['🥇','🥈','🥉'][i]||i+1,String(v.name||'لاعب').slice(0,24),Number(v.score)||0]){const c=document.createElement('span');c.textContent=t;row.append(c)}
+   for(const t of [['🥇','🥈','🥉'][i]||i+1,String(v.name||'لاعب').slice(0,24),Number(v[bTab]||0)||0]){const c=document.createElement('span');c.textContent=t;row.append(c)}
    el.append(row)})}catch(e){el.textContent='تعذر تحميل اللوحة. أعد المحاولة لاحقًا.'}}
 const special=v=>({10000:boss,7500:king,6000:history,4000:giant,3000:legend})[ranks.filter(r=>v>=r[0]).pop()[0]]||'';
 const GIFTS={1:[100,0],2:[200,0],3:[0,50],4:[100,100],5:[0,300],6:[300,300]};
@@ -779,6 +784,26 @@ function suBuy(k,i){const u=suList(k).find(a=>(a.at||0)==i),l=suLv(k,i),p=u.p[l]
  if(suAsk!=i){suAsk=i;return suDraw(k)}
  if(u.au){goldBank-=p;save('gold',goldBank)}else{bank-=p;save('coins',bank)}
  (skinUps[k]=skinUps[k]||[0,0,0])[i]=l+1;save('skinUps',skinUps);suAsk=-1;beep(1200);suDraw(k)}
+const CLAN_MAX=5;
+async function clan(){show(`<div class="card"><h2>🛡️ الكلان</h2><small>الحد الأقصى ${CLAN_MAX} أعضاء</small><div id="cl">جارٍ التحميل</div><button class="go" onclick="home()">رجوع</button></div>`);
+ const el=$('cl'),u=window.firebase&&firebase.apps.length&&firebase.auth().currentUser;
+ if(!u){el.innerHTML='<p>سجّل الدخول بحساب Google أولًا</p><button onclick="login()">الدخول بحساب Google</button>';return}
+ try{const q=await firebase.firestore().collection('clans').limit(100).get(),all=q.docs.map(d=>({id:d.id,...d.data()})).filter(c=>Object.keys(c.members||{}).length),mine=all.find(c=>c.members[u.uid]);
+  if(mine){const m=Object.values(mine.members);el.innerHTML=`<h3>${safe(mine.name)} · ${m.length}/${CLAN_MAX}</h3>${m.map(n=>`<div class="clRow">👤 ${safe(n)}</div>`).join('')}<button onclick="clanLeave('${mine.id}')">مغادرة الكلان</button>`;return}
+  el.innerHTML=`<input id="clName" maxlength="16" placeholder="اسم كلانك"><button onclick="clanMake()">إنشاء كلان</button>${all.map(c=>{const k=Object.keys(c.members).length;return`<div class="clRow"><span>${safe(c.name)} · ${k}/${CLAN_MAX}</span><button ${k>=CLAN_MAX?'disabled':''} onclick="clanJoin('${c.id}')">${k>=CLAN_MAX?'ممتلئ':'انضمام'}</button></div>`}).join('')}`}
+ catch(e){el.textContent='تعذر فتح الكلان. تأكد من إضافة قواعد الكلان في Firebase.'}}
+const clanName=()=>String(pname||acct||'لاعب').slice(0,24);
+async function clanDo(f){try{await f(firebase.firestore(),firebase.auth().currentUser.uid)}catch(e){say2('تعذر تنفيذ الطلب')}clan()}
+function clanMake(){const n=$('clName').value.trim();if(!n)return say2('اكتب اسم الكلان');clanDo((db,id)=>db.collection('clans').add({name:n.slice(0,16),members:{[id]:clanName()}}))}
+function clanJoin(c){clanDo((db,id)=>db.runTransaction(async t=>{const r=db.doc('clans/'+c),d=(await t.get(r)).data();if(Object.keys(d.members).length>=CLAN_MAX)throw 0;t.update(r,{['members.'+id]:clanName()})}))}
+function clanLeave(c){clanDo((db,id)=>db.doc('clans/'+c).update({['members.'+id]:firebase.firestore.FieldValue.delete()}))}
+function brickStages(){show(`<div class="card"><h2>🚀 الطور الثاني</h2><button onclick="brickMode()">المرحلة 1 · الخشب المهترئ${load('brickDone',false)?' ✓':' · 75 <i class="coin"></i>'}</button><button disabled>🔒 المرحلة 2 · قريبًا إن شاء الله</button><button class="go" onclick="home()">رجوع</button></div>`)}
+function stageWin(){const first=!load('brickDone',false);if(first){save('brickDone',true);bank+=75;save('coins',bank);send();beep(1400)}
+ show(`<div class="card win"><h2>🎉 أتممت المرحلة 1</h2><div class="prize75">${first?'<i class="coin"></i> <b>+75</b> فضية':'استلمت جائزة هذه المرحلة من قبل'}</div>
+ <div class="hadith"><p>عن أبي هريرة رضي الله عنه قال:<br>قال رسول الله ﷺ</p><p class="matn">🔸{من قال: سبحان الله وبحمده، في يوم مائة مرة؛ حطت خطاياه وإن كانت مثل زبد البحر.}</p><small>[صحيح]<br>(صحيح البخاري-6405)<br>المحدث: البخاري</small></div>
+ <button class="sharhBtn" onclick="$('sharh').hidden=!$('sharh').hidden">❖ شرح والفائدة</button>
+ <div id="sharh" class="hadith" hidden><p>❖ شرح والفائدة: "زبد البحر" هو الرغوة البيضاء التي تطفو على سطح الماء وتدل على الكثرة الكاثرة، والمقصود بالخطايا هنا هي "الذنوب الصغائر" المتعلقة بحق الله تعالى.</p></div>
+ <button onclick="brickMode()">إعادة المرحلة</button><button class="go" onclick="home()">رجوع</button></div>`)}
 function brickMode(){const wrap=document.createElement('div');wrap.id='bk';wrap.style.cssText='position:fixed;inset:0;z-index:50;background:linear-gradient(#2a1c10,#0e0a1f);touch-action:none';
  wrap.innerHTML='<canvas style="width:100%;height:100%;display:block"></canvas><button style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;padding:6px 14px;border-radius:12px;font:inherit">خروج</button>';document.body.append(wrap);
  const cv=wrap.firstChild,g=cv.getContext('2d'),w=wrap.clientWidth,h=wrap.clientHeight,D=Math.min(1.5,devicePixelRatio||1);cv.width=w*D;cv.height=h*D;g.scale(D,D);
@@ -810,7 +835,7 @@ function brickMode(){const wrap=document.createElement('div');wrap.id='bk';wrap.
     if(k){if(b.x<k.x||b.x>k.x+k.w)b.vx*=-1;else b.vy*=-1;beep(k.hp>1?250:800);if(--k.hp<=0){bricks.splice(bricks.indexOf(k),1);if(Math.random()<.25)drops.push({x:k.x+k.w/2,y:k.y,t:['↔️','⚪','❤️'][Math.floor(Math.random()*3)]})}}}
    for(const p of drops){p.y+=150*d;if(p.y>py-20&&p.y<py+20&&Math.abs(p.x-pad)<half+12){p.got=1;beep(1100);if(p.t=='↔️')wide=10;else if(p.t=='❤️')lives=Math.min(5,lives+1);else if(balls.length)balls.push({...balls[0],vx:-balls[0].vx||120})}}
    drops=drops.filter(p=>!p.got&&p.y<h);balls=balls.filter(b=>b.y<h+10);
-   if(!bricks.length)state='win';else if(!balls.length){drops=[];wide=0;state=--lives>0?'wait':'lose'}}
+   if(!bricks.length){wrap.remove();stageWin();return}else if(!balls.length){drops=[];wide=0;state=--lives>0?'wait':'lose'}}
   g.clearRect(0,0,w,h);bricks.forEach(plank);
   g.save();g.translate(pad,py);g.scale(half/42,1);drawSkin(g,skin,0,0,32);g.restore();
   g.fillStyle='#fff';for(const b of state=='wait'?[{x:pad,y:py-22}]:balls){g.beginPath();g.arc(b.x,b.y,7,0,7);g.fill()}
@@ -843,7 +868,7 @@ const tierColor=i=>i>=19?'#ff4b3e':i>=18?'#a66bff':i>=14?'#ffd23f':i>=8?'#38c8ff
 function rankCard(t){const k=Math.max(0,ranks.filter(r=>t>=r[0]).length-1),tier=Math.min(5,Math.floor(k/3)),col=tierColor(k);
  const shape=['M50 8a42 42 0 1 0 .1 0z','M50 5 89 27v46L50 95 11 73V27z','M50 5 90 18v32c0 25-18 39-40 46C28 89 10 75 10 50V18z','M50 3 92 50 50 97 8 50z','M50 3 63 33l34 3-26 23 8 35-29-18-29 18 8-35L3 36l34-3z','M6 26 28 45 50 8l22 37 22-19-9 62H15z'][tier];
  return`<div class="rkc" style="--c:${col}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${shape}" style="fill:var(--c);stroke:#fff" stroke-width="4" stroke-linejoin="round"/><text x="50" y="${tier==5?76:61}" text-anchor="middle" font-size="30" font-weight="800" fill="#fff" stroke="#0008" stroke-width="4" paint-order="stroke">${k+1}</text></svg><small>تصنيفك</small><b>${rank(t).replace(' 🔥','')}</b></div>`}
-function over(){run=false;const bonus=Math.round(coins*silverPct(skin,suLv(skin,0))/100);if(bonus){coins+=bonus;bank+=bonus;save('coins',bank)}save('combos',[...load('combos',[]),topC].filter(v=>v>0).sort((a,b)=>b-a).slice(0,5));save('silver',[...load('silver',[]),coins].filter(v=>v>0).sort((a,b)=>b-a).slice(0,5));save('times',[...load('times',[]),alive].sort((a,b)=>b-a).slice(0,5));weekly();quest('rounds',1);save('mine',[...mine(),score].sort((a,b)=>b-a).slice(0,5));if(score>best){best=score;save('best',best)}send();top5=[...top5,score].sort((a,b)=>b-a).slice(0,5);save('top',top5);
+function over(){save('bestLvl',Math.max(load('bestLvl',0),level()));run=false;const bonus=Math.round(coins*silverPct(skin,suLv(skin,0))/100);if(bonus){coins+=bonus;bank+=bonus;save('coins',bank)}save('combos',[...load('combos',[]),topC].filter(v=>v>0).sort((a,b)=>b-a).slice(0,5));save('silver',[...load('silver',[]),coins].filter(v=>v>0).sort((a,b)=>b-a).slice(0,5));save('times',[...load('times',[]),alive].sort((a,b)=>b-a).slice(0,5));weekly();quest('rounds',1);save('mine',[...mine(),score].sort((a,b)=>b-a).slice(0,5));if(score>best){best=score;save('best',best)}send();top5=[...top5,score].sort((a,b)=>b-a).slice(0,5);save('top',top5);
  show(`<div class="end"><div class="sq"><i></i></div><h2>انتهت الجولة</h2>
  ${rankCard(total)}
  <div class="two"><div class="mine"><small>نتيجتك</small><b>${score}</b></div><div class="top1"><small>الأعلى</small><b>${best}</b></div></div>
