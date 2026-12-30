@@ -230,6 +230,13 @@ h1{font-size:64px;color:#ffd23f;text-shadow:0 5px 0 #b3367a}h2{color:#ffd23f}
 .bTabs{grid-template-columns:repeat(3,1fr)!important}.rkn{font-style:normal;font-size:12px;color:#fff;background:#6a4fc0;border-radius:8px;padding:2px 7px;margin-inline-end:6px}
 .clBar{display:flex;gap:10px;margin-bottom:8px}.clBar .rnd:last-child{margin-inline-start:auto!important}.card .clBar .rnd{position:relative;width:46px!important;height:46px;flex:none;padding:0!important;margin:0;border-radius:50%;display:grid;place-items:center;font-size:20px;background:#3a2580;color:#fff;border:2px solid #9d86ff;box-shadow:none}.rnd svg{width:24px;height:24px}.rnd s{position:absolute;bottom:-4px;left:-4px;font-size:14px;text-decoration:none}
 #cl .tr{padding:6px 10px;margin:4px 0;font-size:14px}#cl .tr .pic{width:30px;height:30px}
+.card .thin{align-self:center;width:auto!important;padding:7px 18px!important;font-size:14px!important;background:#4a2f9c!important;color:#fff!important;border:1px solid #b9a4ff;box-shadow:none!important}.prizes .thin{width:auto;padding:8px 14px;background:#4a2f9c;color:#fff;border:1px solid #b9a4ff;border-radius:14px;font:inherit}.pay{display:flex;gap:8px}.prizes input{padding:9px;border-radius:10px;font:inherit;text-align:center;width:90%}
+#cl>button:first-child{align-self:center;font-size:13px;padding:6px 14px}#list .tr,.tr.sm{padding:5px 10px;margin:3px 0;font-size:14px;border-radius:12px}#list .tr .pic,.tr.sm .pic{width:30px;height:30px}
+.card .mini{width:34px!important;height:34px;padding:0!important;border-radius:50%;flex:none}.card .mini.no{background:#ff6b81!important}
+.car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 10%;scrollbar-width:none}.slide{position:relative;flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border-radius:24px;border:3px solid var(--c);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 45%,transparent),#0009 75%);text-align:center}
+.slide canvas{width:100%;max-width:300px;aspect-ratio:1;height:auto}.slide b{font-size:22px;color:var(--c)}.slide.off canvas{filter:brightness(.3)}.slide .cd{position:absolute;top:38%;font-size:34px;color:#fff;text-shadow:0 2px 8px #000}
+.home .rankbtn{padding:3px 14px!important;font-size:13px!important;min-height:0}.home .rankbtn .boss{margin:12px 0 0!important;padding:0 12px 2px;border-width:2px;gap:4px}.home .rankbtn .boss b{font-size:16px}.home .rankbtn .fl{width:14px!important;height:18px!important}
+.home #hero{min-height:110px}
 </style>
 </head>
 <body>
@@ -552,8 +559,8 @@ function home(){weekly();run=false;items=[];fx=[];shield=shake=0;draw();
  <div><h1 class="logo">معينات</h1><button class="pill rankbtn" onclick="tiers()">${special(total)||`التصنيف: ${rank(total)} (${total})`}</button></div>
  <canvas id="hero" width="520" height="440" aria-hidden="true"></canvas>
  <button class="play" onclick="start()">▶ العب</button>
- <button class="soon" onclick="brickStages()"><b>🚀 الطور الثاني</b><span>تكسير الخشب · المرحلة 1</span></button>
- <div class="tiles"><button onclick="shop()"><b class="bars"><i></i><i></i><i></i></b>السكنات</button><button onclick="records()"><b>🏆</b>أفضل 100</button><button onclick="clan()"><b>🛡️</b>الكلان</button><button onclick="account()"><b>👤</b>حسابي</button><button onclick="store()"><b>📦</b>المخزن${load('inv',0)?` (${load('inv',0)})`:''}</button><button onclick="codes()"><b>🔑</b>الكودات</button><button onclick="quests()"><b>📋</b>المهام${ready()?` (${ready()})`:''}</button><button onclick="helpers(0)"><b>🛒</b>المتجر</button><button onclick="helpers(1)"><b><svg class="hico" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 7v8c0 8-5 13-12 15C9 28 4 23 4 15V7z" fill="#38c8ff" stroke="#fff" stroke-width="2"/><path d="M18 7 10 18h5l-1 8 8-12h-5z" fill="#ffd23f"/></svg></b>تطوير المساعدات</button><button onclick="daily()"><b>🎁</b>الهدية اليومية${giftReady()?' <i class="dot"></i>':''}</button><button onclick="help()"><b>❔</b>طريقة اللعب</button><button onclick="audio()"><b>🔊</b>الصوت</button></div>
+ <button class="soon" onclick="modes()"><b>🎮 الأطوار</b><span>قلّب واختر طورك</span></button>
+ <div class="tiles"><button onclick="shop()"><b class="bars"><i></i><i></i><i></i></b>السكنات</button><button onclick="records()"><b>🏆</b>أفضل 100</button><button onclick="clan()"><b>🛡️</b>الكلان</button><button onclick="account()"><b>👤</b>حسابي</button><button onclick="friendsScreen()"><b>🤝</b>الأصدقاء${reqs.length?' <i class="dot"></i>':''}</button><button onclick="store()"><b>📦</b>المخزن${load('inv',0)?` (${load('inv',0)})`:''}</button><button onclick="codes()"><b>🔑</b>الكودات</button><button onclick="quests()"><b>📋</b>المهام${ready()?` (${ready()})`:''}</button><button onclick="helpers(0)"><b>🛒</b>المتجر</button><button onclick="helpers(1)"><b><svg class="hico" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 7v8c0 8-5 13-12 15C9 28 4 23 4 15V7z" fill="#38c8ff" stroke="#fff" stroke-width="2"/><path d="M18 7 10 18h5l-1 8 8-12h-5z" fill="#ffd23f"/></svg></b>تطوير المساعدات</button><button onclick="daily()"><b>🎁</b>الهدية اليومية${giftReady()?' <i class="dot"></i>':''}</button><button onclick="help()"><b>❔</b>طريقة اللعب</button><button onclick="audio()"><b>🔊</b>الصوت</button></div>
  <small>من صنع المحطمون</small></div>`);
  const v=$('hero'),g=v.getContext('2d');(function anim(){if(!v.isConnected)return;const T=performance.now()/1000;g.clearRect(0,0,520,440);
   g.strokeStyle='#ffffff2e';g.lineWidth=3;g.beginPath();g.ellipse(260,220,210,150,0,0,7);g.stroke();
@@ -608,8 +615,13 @@ const devId=()=>{let d=load('dev',null);if(!d){d=Math.random().toString(36).slic
 // آخر جهاز كتب الرصيد هو المرجع، فلا يعود ما أُنفق
 function mergeSave(cloud,uid){const dev=devId(),mine=[bank,goldBank,load('inv',0)],seen=load('syncedUid',null)===uid;
  applySave(cloud);let w=null;
- if(cloud.dev===dev)w=mine;else if(cloud.dev&&seen)w=[Number(cloud.coins)||0,Number(cloud.gold)||0,Number(cloud.inv)||0];
+ if(cloud.dev===dev&&seen)return;else if(cloud.dev&&seen)w=[Number(cloud.coins)||0,Number(cloud.gold)||0,Number(cloud.inv)||0];
  if(w){[bank,goldBank]=w;save('coins',bank);save('gold',goldBank);save('inv',w[2])}}
+function swapAccount(uid){const prev=load('syncedUid',null);if(!prev||prev===uid)return false;
+ const keys=Object.keys(localStorage).filter(k=>k!=='dev'&&!k.startsWith('acc_')&&!k.startsWith('firebase')),old={};keys.forEach(k=>old[k]=localStorage.getItem(k));
+ try{localStorage.setItem('acc_'+prev,JSON.stringify(old))}catch(e){return false}
+ keys.forEach(k=>localStorage.removeItem(k));const mine=load('acc_'+uid,null);
+ if(mine)Object.entries(mine).forEach(([k,v])=>localStorage.setItem(k,v));location.reload();return true}
 async function syncCloud(user){
   const u=user||(window.firebase&&firebase.apps.length?firebase.auth().currentUser:null);
   if(!u)return false;
@@ -644,6 +656,8 @@ if(window.firebase&&firebaseConfig.apiKey!=='PASTE_HERE'){
   firebase.initializeApp(firebaseConfig);
   firebase.auth().onAuthStateChanged(u=>{
     if(!u){net=null;return}
+    if(swapAccount(u.uid))return;
+    setTimeout(mail,1500);
     acct=(u.displayName||'لاعب').slice(0,24);
     net={db:firebase.firestore(),id:u.uid};
     syncCloud(u).then(()=>{if($('menu')&&$('menu').style.display!=='none')home();if($('list'))board()}).catch(()=>{});
@@ -806,11 +820,19 @@ const fbUser=()=>window.firebase&&firebase.apps.length&&firebase.auth().currentU
 const pic=(av,r)=>`<i class="pic ${r==='bronze'?'bronze':''}">${av!=null&&av in faces?`<img src="${face(av)}" alt="">`:'◆'}${r==='sakura'?`<img class="wr" src="${ring()}" alt="">`:''}</i>`;
 function popup(html){const o=document.createElement('div');o.className='prizes';o.innerHTML=`<div>${html}<button class="go">إلغاء</button></div>`;o.querySelector('.go').onclick=()=>o.remove();$('menu').append(o);return o}
 let friends=load('friends',[]);
-function friendBox(id,name,av,r){const has=friends.some(f=>f.id===id),o=popup(`${pic(av,r)}<h3>${safe(name)}</h3><button class="claim">${has?'إزالة من الأصدقاء':'🤝 صادِق'}</button>`);
- o.querySelector('.claim').onclick=()=>{friends=has?friends.filter(f=>f.id!==id):[...friends,{id,name,av,r}];save('friends',friends);
-  const u=fbUser();if(u)firebase.firestore().doc('players/'+u.uid).set({friends},{merge:true}).catch(()=>{});o.remove();say2(has?'أزيل من أصدقائك':'أضيف إلى أصدقائك');if($('frl'))account()}}
-function account(){const u=fbUser();show(`<div class="card"><h2>👤 حسابي</h2>${u?`<p>✅ مسجّل باسم ${safe(u.displayName||'لاعب')}</p><button onclick="firebase.auth().signOut().then(()=>setTimeout(account,200))">تسجيل الخروج</button>`:'<button onclick="login()">الدخول بحساب Google</button>'}
- <h3>🤝 أصدقائي (${friends.length})</h3><div id="frl">${friends.map((f,i)=>`<div class="tr" onclick="friendBox(friends[${i}].id,friends[${i}].name,friends[${i}].av,friends[${i}].r)"><b>${i+1}</b>${pic(f.av,f.r)}<span>${safe(f.name)}</span></div>`).join('')||'<small>اضغط على اسم لاعب في أفضل 100 لتصادقه</small>'}</div><button class="go" onclick="home()">رجوع</button></div>`)}
+let reqs=[];const fdb=()=>firebase.firestore(),reqCol=()=>fdb().collection('friendReq');
+const addFriend=f=>{if(!friends.some(x=>x.id===f.id)){friends.push(f);save('friends',friends)}};
+async function mail(){const u=fbUser();if(!u)return;try{const[i,o]=await Promise.all([reqCol().where('to','==',u.uid).get(),reqCol().where('from','==',u.uid).get()]);
+ o.docs.forEach(d=>{const v=d.data();if(v.status==='ok'){addFriend({id:v.to,name:v.toName,av:v.toAv,r:v.toR});d.ref.delete()}});
+ reqs=i.docs.map(d=>d.data()).filter(v=>v.status==='new');if($('frScr'))friendsScreen(1);else if(document.querySelector('.home'))home()}catch(e){}}
+function friendBox(id,name,av,r,extra){const u=fbUser(),has=friends.some(f=>f.id===id),o=popup(`${pic(av,r)}<h3>${safe(name)}</h3><button class="claim" id="fb">${has?'إزالة من الأصدقاء':'🤝 إرسال طلب صداقة'}</button>${extra?'<button class="claim" id="kb">طرد</button>':''}`);
+ if(extra)o.querySelector('#kb').onclick=()=>{o.remove();extra()};
+ o.querySelector('#fb').onclick=async()=>{o.remove();if(has){friends=friends.filter(f=>f.id!==id);save('friends',friends);if($('frScr'))friendsScreen(1);return}
+  if(!u)return say2('سجّل الدخول من «حسابي»');try{await reqCol().doc(u.uid+'_'+id).set({from:u.uid,to:id,name:clanName(),av:avatar??null,r:bronzeOn&&bronzeOwn()?'bronze':'',toName:name,toAv:av??null,toR:r||'',status:'new'});say2('أُرسل الطلب')}catch(e){say2('تعذر الإرسال، ربما أرسلته من قبل')}}}
+function friendsScreen(cached){show(`<div class="card big" id="frScr"><h2>🤝 الأصدقاء</h2>${reqs.length?`<b>طلبات الصداقة (${reqs.length})</b>`+reqs.map((q,i)=>`<div class="tr sm">${pic(q.av,q.r)}<span>${safe(q.name)}</span><button class="mini" onclick="answer(${i},1)">✓</button><button class="mini no" onclick="answer(${i},0)">✕</button></div>`).join(''):''}
+ <b>أصدقائي (${friends.length})</b>${friends.map((f,i)=>`<div class="tr sm" onclick="friendBox(friends[${i}].id,friends[${i}].name,friends[${i}].av,friends[${i}].r)">${pic(f.av,f.r)}<span>${safe(f.name)}</span></div>`).join('')||'<small>اضغط على لاعب في أفضل 100 أو في الكلان لترسل له طلبًا</small>'}<button class="go" onclick="home()">رجوع</button></div>`);if(!cached)mail()}
+async function answer(i,yes){const q=reqs[i],ref=reqCol().doc(q.from+'_'+q.to);try{if(yes){await ref.update({status:'ok'});addFriend({id:q.from,name:q.name,av:q.av,r:q.r})}else await ref.delete();reqs.splice(i,1)}catch(e){say2('تعذر تنفيذ الطلب')}friendsScreen(1)}
+function account(){const u=fbUser();show(`<div class="card"><h2>👤 حسابي</h2>${u?`<p>✅ ${safe(u.displayName||'لاعب')}</p><small>لتبديل الحساب: سجّل الخروج ثم ادخل بحساب آخر</small><button onclick="firebase.auth().signOut().then(()=>setTimeout(account,200))">تسجيل الخروج</button>`:'<button onclick="login()">الدخول بحساب Google</button>'}<button class="go" onclick="home()">رجوع</button></div>`)}
 const clanLv=t=>t>=50000?3:t>=10000?2:1,clanCap=t=>[5,10,15][clanLv(t)-1];
 const clanName=()=>String(pname||acct||'لاعب').slice(0,24);
 let myClan=null;
@@ -818,19 +840,21 @@ async function clan(){myClan=null;show(`<div class="card big"><h2>🛡️ الك
  const el=$('cl'),u=fbUser();
  if(!u){el.innerHTML='<p>سجّل الدخول أولًا</p><button onclick="account()">👤 حسابي</button>';return}
  try{const q=await firebase.firestore().collection('clans').limit(100).get(),all=q.docs.map(d=>({id:d.id,...d.data()})).filter(c=>Object.keys(c.members||{}).length),c=all.find(c=>c.members[u.uid]);
-  if(!c){el.innerHTML=`<button onclick="clanTop()">🏆 توب الكلانات</button><input id="clName" maxlength="16" placeholder="اسم كلانك"><button onclick="clanMake()">إنشاء كلان · 10000 فضية أو 2500 ذهبية</button>${all.map(c=>{const k=Object.keys(c.members).length,m=clanCap(c.total||0);return`<div class="tr"><span>${safe(c.name)} · مستوى ${clanLv(c.total||0)} · ${k}/${m}</span><button ${k>=m?'disabled':''} onclick="clanJoin('${c.id}')">${k>=m?'ممتلئ':'انضمام'}</button></div>`}).join('')}`;return}
-  myClan=c;const t=c.total||0,lv=clanLv(t),next=[10000,50000][lv-1],lead=c.members[c.leader]?c.leader:null,boss=lead===u.uid,p=c.pts||{};
+  if(!c){el.innerHTML=`<button onclick="clanTop()">🏆 توب الكلانات</button>${all.map(c=>{const k=Object.keys(c.members).length,m=clanCap(c.total||0);return`<div class="tr"><span>${safe(c.name)} · مستوى ${clanLv(c.total||0)} · ${k}/${m}</span><button ${k>=m?'disabled':''} onclick="clanJoin('${c.id}')">${k>=m?'ممتلئ':'انضمام'}</button></div>`}).join('')}<button class="thin" onclick="clanMake()">＋ إنشاء كلان</button>`;return}
+  myClan=c;const t=c.total||0,lv=clanLv(t);clanPay(lv);const next=[10000,50000][lv-1],lead=c.members[c.leader]?c.leader:null,boss=lead===u.uid,p=c.pts||{};
   const list=Object.entries(c.members).sort((a,b)=>(p[b[0]]||0)-(p[a[0]]||0));
   el.innerHTML=`<div class="clBar"><button class="rnd" onclick="${lv>=2?'clanShop()':'clanLocked()'}" aria-label="متجر الكلان">🏪${lv<2?'<s>🔒</s>':''}</button><button class="rnd" onclick="clanTop()" aria-label="توب الكلانات">🏆</button><button class="rnd" onclick="clanLeave()" aria-label="مغادرة الكلان"><svg viewBox="0 0 32 32"><path d="M5 4h13v24H5z" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M5 4l9 4v24l-9-4z" fill="#ffd23f"/><path d="M17 16h11m-5-5 5 5-5 5" fill="none" stroke="#ff6b81" stroke-width="3"/></svg></button></div><div class="clHead"><h3>${safe(c.name)}</h3><b>المستوى ${lv}</b> · ${list.length}/${clanCap(t)}<div class="bar"><i style="width:${next?Math.min(100,t/next*100):100}%"></i></div><small>${next?`${t} / ${next} نقطة`:`${t} نقطة · المستوى الأقصى`}</small></div>
-  ${list.map(([id,n],i)=>`<div class="tr ${id===u.uid?'mine':''}" ${boss&&id!==u.uid?`onclick="kickBox(${i})"`:''} data-id="${id}"><b>${i+1}</b><i class="pic" data-u="${safe(id)}">◆</i><span>${safe(n)} ${id===lead?'<em class="ld">القائد</em>':''}</span><strong>${p[id]||0}</strong></div>`).join('')}
+  ${list.map(([id,n],i)=>`<div class="tr ${id===u.uid?'mine':''}" ${id!==u.uid?`onclick="memberBox(${i},${boss})"`:''} data-id="${id}"><b>${i+1}</b><i class="pic" data-u="${safe(id)}">◆</i><span>${safe(n)} ${id===lead?'<em class="ld">القائد</em>':''}</span><strong>${p[id]||0}</strong></div>`).join('')}
   ${!lead?'<button onclick="clanLead()">أنا القائد</button>':''}`;
   el.querySelectorAll('.pic[data-u]').forEach(x=>firebase.firestore().doc('scores/'+x.dataset.u).get().then(d=>{const v=d.data();if(v)x.outerHTML=pic(v.av,v.ring)}).catch(()=>{}))}
  catch(e){el.textContent='تعذر فتح الكلان. تأكد من نشر قواعد الكلان الجديدة.'}}
+function clanPay(lv){const last=load('clanPay',null),w=weekId();if(last===w)return;save('clanPay',w);if(last===null)return;const n=lv*100;bank+=n;goldBank+=n;save('coins',bank);save('gold',goldBank);payCloud();setTimeout(()=>popup(`<h3>🎁 مكافأة الكلان الأسبوعية</h3><p>${n} <i class="coin"></i> &nbsp; ${n} <i class="coin au"></i></p>`),0)}
 async function clanDo(f){try{await f(firebase.firestore(),fbUser().uid)}catch(e){say2('تعذر تنفيذ الطلب')}clan()}
 const clanRef=()=>firebase.firestore().doc('clans/'+myClan.id),gone=()=>firebase.firestore.FieldValue.delete();
-function clanJoin(c){clanDo((db,id)=>db.runTransaction(async t=>{const r=db.doc('clans/'+c),d=(await t.get(r)).data();if(Object.keys(d.members).length>=clanCap(d.total||0))throw 0;t.update(r,{['members.'+id]:clanName()})}))}
+function clanJoin(c){clanDo((db,id)=>db.runTransaction(async t=>{const r=db.doc('clans/'+c),d=(await t.get(r)).data();if(Object.keys(d.members).length>=clanCap(d.total||0))throw 0;t.update(r,{['members.'+id]:clanName()});save('clanPay',weekId())}))}
 function clanLeave(){const o=popup('<h3>هل تريد مغادرة الكلان؟</h3><button class="claim">مغادرة</button>');o.querySelector('.claim').onclick=()=>clanDo((db,id)=>clanRef().update({['members.'+id]:gone()}))}
 function clanLead(){clanDo((db,id)=>clanRef().update({leader:id}))}
+function memberBox(i,boss){const id=$('cl').querySelectorAll('.tr')[i].dataset.id,v=myClan.members[id];fdb().doc('scores/'+id).get().then(d=>d.data()).catch(()=>null).then(d=>friendBox(id,v,d&&d.av,d&&d.ring,boss?()=>kickBox(i):null))}
 function kickBox(i){const row=$('cl').querySelectorAll('.tr')[i],id=row.dataset.id,n=safe(myClan.members[id]),o=popup(`<h3>${n}</h3><button class="claim">طرد</button>`);
  o.querySelector('.claim').onclick=()=>{o.remove();const q=popup(`<h3>هل أنت متأكد من طرد هذا العضو؟</h3><p>${n}</p><button class="claim">نعم، اطرده</button>`);q.querySelector('.claim').onclick=()=>clanDo(()=>clanRef().update({['members.'+id]:gone()}))}}
 const clanLocked=()=>popup('<h3>🔒 المتجر مقفل</h3><p>يجب أن يصل الكلان إلى المستوى 2 (10000 نقطة)</p>');
@@ -842,11 +866,10 @@ function clanShop(){const has=owned.includes(4);show(`<div class="card big"><h2>
 function buyRainbow(){if(owned.includes(4))return;if(goldBank<5000)return say2(`تحتاج ${5000-goldBank} ذهبية`);const o=popup('<h3>تأكيد الشراء بـ 5000 ذهبية؟</h3><button class="claim">شراء</button>');
  o.querySelector('.claim').onclick=()=>{goldBank-=5000;save('gold',goldBank);owned=[...owned,4];save('owned',owned);payCloud().then(send);beep(1400);clanShop()}}
 const payCloud=()=>{const u=fbUser();return u?firebase.firestore().doc('players/'+u.uid).set({coins:bank,gold:goldBank,dev:devId()},{merge:true}).catch(()=>{}):Promise.resolve()};
-function clanMake(){const n=$('clName').value.trim();if(!n)return say2('اكتب اسم الكلان');
- const o=popup(`<h3>إنشاء «${safe(n.slice(0,16))}»</h3><p>اختر طريقة الدفع</p><button class="claim" data-c="s">10000 <i class="coin"></i> فضية</button><button class="claim" data-c="g">2500 <i class="coin au"></i> ذهبية</button>`);
- o.querySelectorAll('.claim').forEach(b=>b.onclick=async()=>{const g=b.dataset.c==='g',price=g?2500:10000,have=g?goldBank:bank;if(have<price)return say2(`تحتاج ${price-have} ${g?'ذهبية':'فضية'}`);o.remove();
-  try{await firebase.firestore().collection('clans').add({name:n.slice(0,16),members:{[fbUser().uid]:clanName()},leader:fbUser().uid,pts:{},total:0})}catch(e){return say2('تعذر إنشاء الكلان')}
-  if(g){goldBank-=price;save('gold',goldBank)}else{bank-=price;save('coins',bank)}await payCloud();clan()})}
+function clanMake(){const o=popup(`<h3>إنشاء كلان</h3><input id="clName" maxlength="16" placeholder="اسم كلانك"><div class="pay"><button class="thin" data-c="s">10000 <i class="coin"></i></button><button class="thin" data-c="g">2500 <i class="coin au"></i></button></div>`);
+ o.querySelectorAll('[data-c]').forEach(x=>x.onclick=async()=>{const n=$('clName').value.trim(),g=x.dataset.c==='g',price=g?2500:10000,have=g?goldBank:bank;if(!n)return say2('اكتب اسم الكلان');if(have<price)return say2(`تحتاج ${price-have} ${g?'ذهبية':'فضية'}`);o.remove();
+  try{await fdb().collection('clans').add({name:n.slice(0,16),members:{[fbUser().uid]:clanName()},leader:fbUser().uid,pts:{},total:0})}catch(e){return say2('تعذر إنشاء الكلان')}
+  if(g){goldBank-=price;save('gold',goldBank)}else{bank-=price;save('coins',bank)}save('clanPay',weekId());await payCloud();clan()})}
 function clanPoints(v){const u=fbUser();if(!u||!v)return;const db=firebase.firestore(),F=firebase.firestore.FieldValue;
  db.collection('clans').where('members.'+u.uid,'>','').limit(1).get().then(q=>q.docs[0]&&q.docs[0].ref.update({['pts.'+u.uid]:F.increment(v),total:F.increment(v)})).catch(()=>{})}
 function brickStages(){show(`<div class="card"><h2>🚀 الطور الثاني</h2><button onclick="brickMode()">المرحلة 1 · الخشب المهترئ${load('brickDone',false)?' ✓':' · 75 <i class="coin"></i>'}</button><button disabled>🔒 المرحلة 2 · قريبًا إن شاء الله</button><button class="go" onclick="home()">رجوع</button></div>`)}
@@ -885,7 +908,7 @@ function brickMode(){const wrap=document.createElement('div');wrap.id='bk';wrap.
     if(b.vy>0&&b.y>py-16&&b.y<py+6&&Math.abs(b.x-pad)<half+7){b.vy=-Math.abs(b.vy);b.vx=(b.x-pad)/half*260;beep(500)}
     const k=bricks.find(k=>b.x>k.x-7&&b.x<k.x+k.w+7&&b.y>k.y-7&&b.y<k.y+k.h+7);
     if(k){if(b.x<k.x||b.x>k.x+k.w)b.vx*=-1;else b.vy*=-1;beep(k.hp>1?250:800);if(--k.hp<=0){bricks.splice(bricks.indexOf(k),1);if(Math.random()<.25)drops.push({x:k.x+k.w/2,y:k.y,t:['↔️','⚪','❤️'][Math.floor(Math.random()*3)]})}}}
-   for(const p of drops){p.y+=150*d;if(p.y>py-20&&p.y<py+20&&Math.abs(p.x-pad)<half+12){p.got=1;beep(1100);if(p.t=='↔️')wide=10;else if(p.t=='❤️')lives=Math.min(5,lives+1);else if(balls.length)balls.push({...balls[0],vx:-balls[0].vx||120})}}
+   for(const p of drops){p.y+=150*d;if(p.y>py-20&&p.y<py+20&&Math.abs(p.x-pad)<half+12){p.got=1;beep(1100);if(p.t=='↔️')wide=10;else if(p.t=='❤️')lives=Math.min(5,lives+1);else setTimeout(()=>{if(wrap.isConnected&&state=='play')balls.push(newBall())},1000)}}
    drops=drops.filter(p=>!p.got&&p.y<h);balls=balls.filter(b=>b.y<h+10);
    if(!bricks.length){wrap.remove();stageWin();return}else if(!balls.length){drops=[];wide=0;state=--lives>0?'wait':'lose'}}
   g.clearRect(0,0,w,h);bricks.forEach(plank);
@@ -896,6 +919,27 @@ function brickMode(){const wrap=document.createElement('div');wrap.id='bk';wrap.
   if(state!='play'){g.font='bold 22px sans-serif';g.fillText(state=='wait'?'المس لإطلاق الكرة':state=='win'?'🎉 أتممت المرحلة! المس للإعادة':'انتهت المحاولة. المس للإعادة',w/2,h*.6)}
   requestAnimationFrame(frame)}
  requestAnimationFrame(frame)}
+const goldWait=()=>Math.max(0,load('goldRun',0)+864e5-Date.now());
+function goldMode(){if(goldWait()){return say2(`باقي ${hms(goldWait())}`)}save('goldRun',Date.now());
+ const wrap=document.createElement('div');wrap.style.cssText='position:fixed;inset:0;z-index:50;background:linear-gradient(#2b2108,#0e0a1f);touch-action:none';wrap.innerHTML='<canvas style="width:100%;height:100%;display:block"></canvas>';document.body.append(wrap);
+ const cv=wrap.firstChild,g=cv.getContext('2d'),w=wrap.clientWidth,h=wrap.clientHeight,D=Math.min(1.5,devicePixelRatio||1);cv.width=w*D;cv.height=h*D;g.scale(D,D);
+ let pad=w/2,gems=[],time=60,next=0,score=0,last=0;cv.onpointermove=cv.onpointerdown=e=>pad=Math.max(40,Math.min(w-40,e.clientX));
+ function f(now){const d=Math.min(.03,(now-last)/1000||0);last=now;time-=d;if((next-=d)<=0){next=.6;gems.push({x:20+Math.random()*(w-40),y:-20})}
+  g.clearRect(0,0,w,h);for(const q of gems){q.y+=330*d;if(q.y>h-100&&q.y<h-65&&Math.abs(q.x-pad)<55){q.got=1;score++;goldBank++;save('gold',goldBank);beep(1100)}
+   goldShape(g,q.x,q.y,25)}
+  gems=gems.filter(q=>!q.got&&q.y<h);drawSkin(g,skin,pad,h-80,32);g.fillStyle='#fff';g.font='bold 20px sans-serif';g.textAlign='center';g.fillText(`⏱ ${Math.max(0,Math.ceil(time))}   🔶 ${score}`,w/2,40);
+  if(time>0&&wrap.isConnected)return requestAnimationFrame(f);wrap.remove();payCloud();modes();popup(`<h3>انتهى الوقت</h3><p>+${score} <i class="coin au"></i></p>`)}
+ requestAnimationFrame(f)}
+function goldShape(g,X,Y,r){const d=(a,b)=>{g.beginPath();g.moveTo(X,Y-r);a.forEach(p=>g.lineTo(X+p[0]*r,Y+p[1]*r));g.fillStyle=b;g.fill()};
+ g.save();g.shadowColor='#ffe600';g.shadowBlur=14;d([[.75,0],[0,1],[-.75,0]],'#ffe600');g.shadowBlur=0;d([[0,0],[-.75,0]],'#fff7');g.restore()}
+const hms=t=>[t/36e5,t/6e4%60,t/1e3%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':');
+function modes(){const M=[['الطور الأول','التقط المعينات وتفادَ المربعات','home();start()','#3df5b0'],['الطور الثاني','تكسير الخشب · مراحل','brickStages()','#c98a4b'],['الطور الثالث','معينات ذهبية · دقيقة كل 24 ساعة','goldMode()','#ffd23f']];
+ show(`<div class="card big"><h2>🎮 الأطوار</h2><div class="car">${M.map((m,i)=>`<div class="slide" style="--c:${m[3]}" id="md${i}" onclick="${m[2]}"><canvas width="300" height="300"></canvas><b>${m[0]}</b><small>${m[1]}</small><strong class="cd" dir="ltr"></strong></div>`).join('')}</div><small>اسحب يمينًا ويسارًا للتقليب</small><button class="go" onclick="home()">رجوع</button></div>`);
+ const c=[...menu.querySelectorAll('.car canvas')].map(v=>v.getContext('2d'));
+ [['#3df5b0',80,90],['#38c8ff',220,70],['#ff8fd0',150,140]].forEach(a=>{c[0].fillStyle=a[0];c[0].shadowColor=a[0];c[0].shadowBlur=16;c[0].beginPath();c[0].moveTo(a[1],a[2]-32);c[0].lineTo(a[1]+24,a[2]);c[0].lineTo(a[1],a[2]+32);c[0].lineTo(a[1]-24,a[2]);c[0].fill()});drawSkin(c[0],skin,150,240,55);
+ for(let r=0;r<4;r++)for(let k=0;k<3;k++){c[1].fillStyle=(r+k)%3?'#7d6a52':'#4e3b2a';c[1].fillRect(18+k*90,40+r*34,84,27)}c[1].fillStyle='#fff';c[1].beginPath();c[1].arc(160,200,12,0,7);c[1].fill();drawSkin(c[1],5,150,250,50);
+ [[150,110,62],[65,70,30],[240,80,36],[80,180,24],[225,185,28]].forEach(a=>goldShape(c[2],...a));drawSkin(c[2],skin,150,250,50);
+ const card=$('md2'),cd=card.querySelector('.cd');(function tick(){if(!card.isConnected)return;const w=goldWait();card.classList.toggle('off',w>0);cd.textContent=w?hms(w):'';setTimeout(tick,1000)})()}
 function say2(m){const e=document.createElement('div');e.textContent=m;e.style.cssText='position:fixed;z-index:9;top:16%;left:50%;transform:translateX(-50%);background:#ff3d6e;color:#fff;padding:10px 18px;border-radius:20px';document.body.append(e);setTimeout(()=>e.remove(),1500)}
 function help(){show(`<div class="card"><h2>طريقة اللعب</h2><p>اسحب بإصبعك في أي مكان</p><p>اجمع الدوائر الخضراء وتفادَ المربعات الحمراء</p><p><i class="sh"></i> درع، ⏳ إبطاء، <i class="life"></i> روح، 🧲 يجذب العملات<br>🎁 صندوق الحظ: سيارة 15%، 75 ذهبية 35%، 250 فضية 50%<br>💠 في المستوى 10 زعيم: اجمع 20 دائرة خضراء لتهزمه</p><p>كل 3 دوائر خضراء = عملة فضية</p><button class="go" onclick="home()">رجوع</button></div>`)}
 function shop(v=skin){sel=v;confirmBuy=-1;const open=unlocked(sel),p=price[sel];
