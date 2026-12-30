@@ -237,6 +237,7 @@ h1{font-size:64px;color:#ffd23f;text-shadow:0 5px 0 #b3367a}h2{color:#ffd23f}
 .slide canvas{width:100%;max-width:300px;aspect-ratio:1;height:auto}.slide b{font-size:22px;color:var(--c)}.slide.off canvas{filter:brightness(.3)}.slide .cd{position:absolute;top:38%;font-size:34px;color:#fff;text-shadow:0 2px 8px #000}
 .home .rankbtn{padding:3px 14px!important;font-size:13px!important;min-height:0}.home .rankbtn .boss{margin:12px 0 0!important;padding:0 12px 2px;border-width:2px;gap:4px}.home .rankbtn .boss b{font-size:16px}.home .rankbtn .fl{width:14px!important;height:18px!important}
 .home #hero{min-height:110px}
+.bTabs{grid-template-columns:repeat(4,1fr)!important}.pay .thin.on{outline:2px solid #ffd23f}
 </style>
 </head>
 <body>
@@ -636,9 +637,10 @@ async function syncCloud(user){
   merged.updatedAt=firebase.firestore.FieldValue.serverTimestamp();
   await ref.set(merged,{merge:true});
   save('syncedUid',u.uid);
+  await db.doc('scores/'+u.uid).set({name:merged.name,av:myAv(),ring:myRing()},{merge:true}).catch(()=>{});
   if(best>0){
     await db.doc('scores/'+u.uid).set({name:merged.name,score:best},{merge:true});
-    await db.doc('scores/'+u.uid).set({combo:load('combos',[])[0]||0,level:load('bestLvl',0),silver:bank,gold:goldBank,rk:total,wk,av:avatar,ring:bronzeOn&&bronzeOwn()?'bronze':hasFrame()?'sakura':''},{merge:true}).catch(()=>{});
+    await db.doc('scores/'+u.uid).set({combo:load('combos',[])[0]||0,level:load('bestLvl',0),silver:bank,gold:goldBank,rk:total,wk,av:myAv(),ring:myRing(),time:load('times',[])[0]||0},{merge:true}).catch(()=>{});
   }
   return true;
 }
@@ -679,9 +681,11 @@ const hasFrame=()=>owned.includes(7)&&frameOn&&!load('bronzeOn',false);
 const avatarHTML=cls=>`<span class="av ${cls}${bronzeOn&&bronzeOwn()?' bronze':''}"><img src="${myFace()}" alt="">${hasFrame()?`<img class="wreath" src="${ring()}" alt="">`:''}</span>`;
 const safe=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function toggleFrame(){frameOn=!frameOn;save('frame',frameOn);editName()}
+const myAv=()=>owned.includes(avatar)?avatar:'none';
+const myRing=()=>bronzeOn&&bronzeOwn()?'bronze':hasFrame()?'sakura':'';
 const myFace=()=>face(owned.includes(avatar)?avatar:'none');
-function setFace(k){if(!owned.includes(k))return;avatar=k;save('avatar',k);editName()}
-function unlockCard(k){lootCard('مبروك!',`<p>حصلت على:</p><div class="got2"><div><img src="${face(k)}" alt=""><span>صورة ${faces[k][0]}</span></div><div><canvas id="uc" width="160" height="160"></canvas><span>شخطة ${faces[k][0]}</span></div>${k==7?`<div><img src="${ring()}" alt=""><span>إطار ساكورا</span></div>`:''}</div><button class="go" onclick="avatar=${k};save('avatar',${k});skin=${k};save('skin',${k});home()">استخدمهما</button><button onclick="home()">لاحقًا</button>`);drawSkin($('uc').getContext('2d'),k,80,96,50)}
+function setFace(k){if(!owned.includes(k))return;avatar=k;save('avatar',k);editName();send()}
+function unlockCard(k){lootCard('مبروك!',`<p>حصلت على:</p><div class="got2"><div><img src="${face(k)}" alt=""><span>صورة ${faces[k][0]}</span></div><div><canvas id="uc" width="160" height="160"></canvas><span>شخطة ${faces[k][0]}</span></div>${k==7?`<div><img src="${ring()}" alt=""><span>إطار ساكورا</span></div>`:''}</div><button class="go" onclick="avatar=${k};save('avatar',${k});setTimeout(send,0);skin=${k};save('skin',${k});home()">استخدمهما</button><button onclick="home()">لاحقًا</button>`);drawSkin($('uc').getContext('2d'),k,80,96,50)}
 let pTab=0;
 function setRing(v){bronzeOn=v==='bronze';save('bronzeOn',bronzeOn);frameOn=v===true;save('frame',frameOn);editName()}
 function editName(t=pTab){pTab=t;show(`<div class="card"><h2>البروفايل</h2>${avatarHTML("me")}<div class="join"><input id="nm" maxlength="16" placeholder="اسم حسابك" aria-label="اسمك"><button onclick="join()">حفظ</button></div><small id="msg">اختياري. إذا تركته يظهر اسم حسابك للاعبين.</small>
@@ -691,7 +695,7 @@ function editName(t=pTab){pTab=t;show(`<div class="card"><h2>البروفايل<
  <button class="${hasFrame()?'on':''}${owned.includes(7)?'':' no'}" ${owned.includes(7)?'onclick="setRing(true)"':'disabled'}><img class="thumb" src="${ring()}" alt=""><span>ساكورا</span><small>${hasFrame()?'✓ مختار':owned.includes(7)?'اختر':'🔒 تُفتح بالكود'}</small></button></div>`}
  <button class="go" onclick="home()">رجوع</button></div>`);$('nm').value=pname}
 let bTab='score';
-function records(t=bTab){bTab=t;show(`<div class="card"><h2>🏆 أفضل 100</h2><div class="bTabs">${[['score','النقاط'],['combo','الكومبو'],['level','المستوى'],['silver','الفضة'],['gold','الذهب'],['rk','التصنيف']].map(a=>`<button class="${a[0]==t?'on':''}" onclick="records('${a[0]}')">${a[1]}</button>`).join('')}</div>
+function records(t=bTab){bTab=t;show(`<div class="card"><h2>🏆 أفضل 100</h2><div class="bTabs">${[['score','النقاط'],['combo','الكومبو'],['level','المستوى'],['silver','الفضة'],['gold','الذهب'],['rk','التصنيف'],['time','أطول وقت']].map(a=>`<button class="${a[0]==t?'on':''}" onclick="records('${a[0]}')">${a[1]}</button>`).join('')}</div>
  <small>يظهر اسمك ونتيجتك للاعبين الآخرين</small>
  <div id="list">جارٍ التحميل</div><button class="go" onclick="home()">رجوع</button></div>`);board()}
 async function join(){const v=$('nm').value.trim();pname=v;save('name',v);const n=await net;
@@ -705,7 +709,7 @@ async function board(){const el=$('list');if(!el)return;const n=await net;
   q.docs.forEach((d,i)=>{const v=d.data(),row=document.createElement('div');row.className='row';
    if(d.id===n.id)row.style.border='2px solid #ffd23f';
    row.className='tr'+(i<3?' t'+i:'')+(d.id===n.id?' mine':'');const name=String(v.name||'لاعب').slice(0,24);
-   if(bTab==='rk'&&v.wk!==wk)return;row.innerHTML=`<b>${['🥇','🥈','🥉'][i]||i+1}</b>${pic(v.av,v.ring)}<span>${safe(name)}</span><strong>${bTab==='rk'?`<em class="rkn">🏅 ${safe(String(rank(Number(v.rk)||0)).replace(' 🔥',''))}</em>`:''}${Number(v[bTab]||0)||0}</strong>`;
+   if(bTab==='rk'&&v.wk!==wk)return;row.innerHTML=`<b>${['🥇','🥈','🥉'][i]||i+1}</b>${d.id===n.id?pic(myAv(),myRing()):pic(v.av,v.ring)}<span>${safe(name)}</span><strong>${bTab==='rk'?`<em class="rkn">🏅 ${safe(String(rank(Number(v.rk)||0)).replace(' 🔥',''))}</em>`:''}${bTab==='time'?clock(Number(v.time)||0):Number(v[bTab]||0)||0}</strong>`;
    if(d.id!==n.id)row.onclick=()=>friendBox(d.id,name,v.av,v.ring);
    el.append(row)})}catch(e){el.textContent='تعذر تحميل اللوحة. أعد المحاولة لاحقًا.'}}
 const special=v=>({10000:boss,7500:king,6000:history,4000:giant,3000:legend})[ranks.filter(r=>v>=r[0]).pop()[0]]||'';
@@ -817,7 +821,7 @@ function suBuy(k,i){const u=suList(k).find(a=>(a.at||0)==i),l=suLv(k,i),p=u.p[l]
  if(u.au){goldBank-=p;save('gold',goldBank)}else{bank-=p;save('coins',bank)}
  (skinUps[k]=skinUps[k]||[0,0,0])[i]=l+1;save('skinUps',skinUps);suAsk=-1;beep(1200);suDraw(k)}
 const fbUser=()=>window.firebase&&firebase.apps.length&&firebase.auth().currentUser;
-const pic=(av,r)=>`<i class="pic ${r==='bronze'?'bronze':''}">${av!=null&&av in faces?`<img src="${face(av)}" alt="">`:'◆'}${r==='sakura'?`<img class="wr" src="${ring()}" alt="">`:''}</i>`;
+const pic=(av,r)=>`<i class="pic ${r==='bronze'?'bronze':''}">${av!=null&&(av in faces||av==='none')?`<img src="${face(av)}" alt="">`:'◆'}${r==='sakura'?`<img class="wr" src="${ring()}" alt="">`:''}</i>`;
 function popup(html){const o=document.createElement('div');o.className='prizes';o.innerHTML=`<div>${html}<button class="go">إلغاء</button></div>`;o.querySelector('.go').onclick=()=>o.remove();$('menu').append(o);return o}
 let friends=load('friends',[]);
 let reqs=[];const fdb=()=>firebase.firestore(),reqCol=()=>fdb().collection('friendReq');
@@ -846,7 +850,7 @@ async function clan(){myClan=null;show(`<div class="card big"><h2>🛡️ الك
   el.innerHTML=`<div class="clBar"><button class="rnd" onclick="${lv>=2?'clanShop()':'clanLocked()'}" aria-label="متجر الكلان">🏪${lv<2?'<s>🔒</s>':''}</button><button class="rnd" onclick="clanTop()" aria-label="توب الكلانات">🏆</button><button class="rnd" onclick="clanLeave()" aria-label="مغادرة الكلان"><svg viewBox="0 0 32 32"><path d="M5 4h13v24H5z" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M5 4l9 4v24l-9-4z" fill="#ffd23f"/><path d="M17 16h11m-5-5 5 5-5 5" fill="none" stroke="#ff6b81" stroke-width="3"/></svg></button></div><div class="clHead"><h3>${safe(c.name)}</h3><b>المستوى ${lv}</b> · ${list.length}/${clanCap(t)}<div class="bar"><i style="width:${next?Math.min(100,t/next*100):100}%"></i></div><small>${next?`${t} / ${next} نقطة`:`${t} نقطة · المستوى الأقصى`}</small></div>
   ${list.map(([id,n],i)=>`<div class="tr ${id===u.uid?'mine':''}" ${id!==u.uid?`onclick="memberBox(${i},${boss})"`:''} data-id="${id}"><b>${i+1}</b><i class="pic" data-u="${safe(id)}">◆</i><span>${safe(n)} ${id===lead?'<em class="ld">القائد</em>':''}</span><strong>${p[id]||0}</strong></div>`).join('')}
   ${!lead?'<button onclick="clanLead()">أنا القائد</button>':''}`;
-  el.querySelectorAll('.pic[data-u]').forEach(x=>firebase.firestore().doc('scores/'+x.dataset.u).get().then(d=>{const v=d.data();if(v)x.outerHTML=pic(v.av,v.ring)}).catch(()=>{}))}
+  el.querySelectorAll('.pic[data-u]').forEach(x=>firebase.firestore().doc('scores/'+x.dataset.u).get().then(d=>{const v=d.data();if(x.dataset.u===u.uid)x.outerHTML=pic(myAv(),myRing());else if(v)x.outerHTML=pic(v.av,v.ring)}).catch(()=>{}))}
  catch(e){el.textContent='تعذر فتح الكلان. تأكد من نشر قواعد الكلان الجديدة.'}}
 function clanPay(lv){const last=load('clanPay',null),w=weekId();if(last===w)return;save('clanPay',w);if(last===null)return;const n=lv*100;bank+=n;goldBank+=n;save('coins',bank);save('gold',goldBank);payCloud();setTimeout(()=>popup(`<h3>🎁 مكافأة الكلان الأسبوعية</h3><p>${n} <i class="coin"></i> &nbsp; ${n} <i class="coin au"></i></p>`),0)}
 async function clanDo(f){try{await f(firebase.firestore(),fbUser().uid)}catch(e){say2('تعذر تنفيذ الطلب')}clan()}
@@ -858,9 +862,12 @@ function memberBox(i,boss){const id=$('cl').querySelectorAll('.tr')[i].dataset.i
 function kickBox(i){const row=$('cl').querySelectorAll('.tr')[i],id=row.dataset.id,n=safe(myClan.members[id]),o=popup(`<h3>${n}</h3><button class="claim">طرد</button>`);
  o.querySelector('.claim').onclick=()=>{o.remove();const q=popup(`<h3>هل أنت متأكد من طرد هذا العضو؟</h3><p>${n}</p><button class="claim">نعم، اطرده</button>`);q.querySelector('.claim').onclick=()=>clanDo(()=>clanRef().update({['members.'+id]:gone()}))}}
 const clanLocked=()=>popup('<h3>🔒 المتجر مقفل</h3><p>يجب أن يصل الكلان إلى المستوى 2 (10000 نقطة)</p>');
-async function clanTop(){show(`<div class="card big"><h2>🏆 توب الكلانات</h2><div id="ct">جارٍ التحميل</div><button class="go" onclick="clan()">رجوع</button></div>`);const el=$('ct');
- try{const q=await firebase.firestore().collection('clans').limit(100).get(),all=q.docs.map(d=>d.data()).filter(c=>Object.keys(c.members||{}).length).sort((a,b)=>(b.total||0)-(a.total||0));
-  el.innerHTML=all.map((c,i)=>`<div class="tr ${i<3?'t'+i:''}"><b>${['🥇','🥈','🥉'][i]||i+1}</b><span>${safe(c.name)}<small> · مستوى ${clanLv(c.total||0)} · ${Object.keys(c.members).length}/${clanCap(c.total||0)}</small></span><strong>${c.total||0}</strong></div>`).join('')||'لا توجد كلانات بعد'}
+let cTab='w';
+async function clanTop(t=cTab){cTab=t;show(`<div class="card big"><h2>🏆 توب الكلانات</h2><div class="pay"><button class="thin ${t=='w'?'on':''}" onclick="clanTop('w')">هذا الأسبوع</button><button class="thin ${t=='a'?'on':''}" onclick="clanTop('a')">كل النقاط</button></div><div id="ct">جارٍ التحميل</div><button class="go" onclick="clan()">رجوع</button></div>`);const el=$('ct');
+ try{const q=await fdb().collection('clans').limit(100).get(),all=q.docs.map(d=>({id:d.id,...d.data()})).filter(c=>Object.keys(c.members||{}).length),week={};
+  if(t=='w'){const w=await fdb().collection('scores').where('cwk','==',weekId()).limit(1500).get();w.docs.forEach(d=>{const v=d.data(),c=all.find(c=>c.id===v.cid);if(c&&c.members[d.id])week[c.id]=(week[c.id]||0)+(Number(v.cw)||0)})}
+  const val=c=>t=='w'?week[c.id]||0:c.total||0;all.sort((a,b)=>val(b)-val(a));if(cTab!==t||!el.isConnected)return;
+  el.innerHTML=all.map((c,i)=>`<div class="tr sm ${i<3?'t'+i:''}"><b>${['🥇','🥈','🥉'][i]||i+1}</b><span>${safe(c.name)}<small> · مستوى ${clanLv(c.total||0)} · ${Object.keys(c.members).length}/${clanCap(c.total||0)}</small></span><strong>${val(c)}</strong></div>`).join('')||'لا توجد كلانات بعد'}
  catch(e){el.textContent='تعذر تحميل الكلانات'}}
 function clanShop(){const has=owned.includes(4);show(`<div class="card big"><h2>🏪 متجر الكلان</h2>${wallet()}<canvas id="rb" width="300" height="120"></canvas><b>سكن قوس قزح</b><button class="claim" ${has?'disabled':''} onclick="buyRainbow()">${has?'✓ تملكه':'شراء بـ 5000 <i class="coin au"></i>'}</button><button class="go" onclick="clan()">رجوع</button></div>`);drawSkin($('rb').getContext('2d'),4,150,60,70)}
 function buyRainbow(){if(owned.includes(4))return;if(goldBank<5000)return say2(`تحتاج ${5000-goldBank} ذهبية`);const o=popup('<h3>تأكيد الشراء بـ 5000 ذهبية؟</h3><button class="claim">شراء</button>');
@@ -871,7 +878,7 @@ function clanMake(){const o=popup(`<h3>إنشاء كلان</h3><input id="clName
   try{await fdb().collection('clans').add({name:n.slice(0,16),members:{[fbUser().uid]:clanName()},leader:fbUser().uid,pts:{},total:0})}catch(e){return say2('تعذر إنشاء الكلان')}
   if(g){goldBank-=price;save('gold',goldBank)}else{bank-=price;save('coins',bank)}save('clanPay',weekId());await payCloud();clan()})}
 function clanPoints(v){const u=fbUser();if(!u||!v)return;const db=firebase.firestore(),F=firebase.firestore.FieldValue;
- db.collection('clans').where('members.'+u.uid,'>','').limit(1).get().then(q=>q.docs[0]&&q.docs[0].ref.update({['pts.'+u.uid]:F.increment(v),total:F.increment(v)})).catch(()=>{})}
+ db.collection('clans').where('members.'+u.uid,'>','').limit(1).get().then(q=>q.docs[0]&&q.docs[0].ref.update({['pts.'+u.uid]:F.increment(v),total:F.increment(v)}).then(async()=>{const r=db.doc('scores/'+u.uid),o=(await r.get()).data()||{},cid=q.docs[0].id;await r.set({cid,cwk:weekId(),cw:(o.cwk===weekId()&&o.cid===cid?Number(o.cw)||0:0)+v},{merge:true})})).catch(()=>{})}
 function brickStages(){show(`<div class="card"><h2>🚀 الطور الثاني</h2><button onclick="brickMode()">المرحلة 1 · الخشب المهترئ${load('brickDone',false)?' ✓':' · 75 <i class="coin"></i>'}</button><button disabled>🔒 المرحلة 2 · قريبًا إن شاء الله</button><button class="go" onclick="home()">رجوع</button></div>`)}
 function stageWin(){const first=!load('brickDone',false);if(first){save('brickDone',true);bank+=75;save('coins',bank);send();beep(1400)}
  show(`<div class="card win"><h2>🎉 أتممت المرحلة 1</h2><div class="prize75">${first?'<i class="coin"></i> <b>+75</b> فضية':'استلمت جائزة هذه المرحلة من قبل'}</div>
