@@ -238,6 +238,7 @@ h1{font-size:64px;color:#ffd23f;text-shadow:0 5px 0 #b3367a}h2{color:#ffd23f}
 .home .rankbtn{padding:3px 14px!important;font-size:13px!important;min-height:0}.home .rankbtn .boss{margin:12px 0 0!important;padding:0 12px 2px;border-width:2px;gap:4px}.home .rankbtn .boss b{font-size:16px}.home .rankbtn .fl{width:14px!important;height:18px!important}
 .home #hero{min-height:110px}
 .bTabs{grid-template-columns:repeat(4,1fr)!important}.pay .thin.on{outline:2px solid #ffd23f}
+.home .rankbtn .boss{margin-top:22px!important}.home .rankbtn .boss .fire{bottom:100%!important}.home .rankbtn .boss .fire .fl{height:18px!important}
 </style>
 </head>
 <body>
@@ -879,23 +880,24 @@ function clanMake(){const o=popup(`<h3>إنشاء كلان</h3><input id="clName
   if(g){goldBank-=price;save('gold',goldBank)}else{bank-=price;save('coins',bank)}save('clanPay',weekId());await payCloud();clan()})}
 function clanPoints(v){const u=fbUser();if(!u||!v)return;const db=firebase.firestore(),F=firebase.firestore.FieldValue;
  db.collection('clans').where('members.'+u.uid,'>','').limit(1).get().then(q=>q.docs[0]&&q.docs[0].ref.update({['pts.'+u.uid]:F.increment(v),total:F.increment(v)}).then(async()=>{const r=db.doc('scores/'+u.uid),o=(await r.get()).data()||{},cid=q.docs[0].id;await r.set({cid,cwk:weekId(),cw:(o.cwk===weekId()&&o.cid===cid?Number(o.cw)||0:0)+v},{merge:true})})).catch(()=>{})}
-function brickStages(){show(`<div class="card"><h2>🚀 الطور الثاني</h2><button onclick="brickMode()">المرحلة 1 · الخشب المهترئ${load('brickDone',false)?' ✓':' · 75 <i class="coin"></i>'}</button><button disabled>🔒 المرحلة 2 · قريبًا إن شاء الله</button><button class="go" onclick="home()">رجوع</button></div>`)}
-function stageWin(){const first=!load('brickDone',false);if(first){save('brickDone',true);bank+=75;save('coins',bank);send();beep(1400)}
- show(`<div class="card win"><h2>🎉 أتممت المرحلة 1</h2><div class="prize75">${first?'<i class="coin"></i> <b>+75</b> فضية':'استلمت جائزة هذه المرحلة من قبل'}</div>
- <div class="hadith"><p>عن أبي هريرة رضي الله عنه قال:<br>قال رسول الله ﷺ</p><p class="matn">🔸{من قال: سبحان الله وبحمده، في يوم مائة مرة؛ حطت خطاياه وإن كانت مثل زبد البحر.}</p><small>[صحيح]<br>(صحيح البخاري-6405)<br>المحدث: البخاري</small></div>
+function brickStages(){show(`<div class="card"><h2>🚀 الطور الثاني</h2><button onclick="brickMode()">المرحلة 1 · الخشب المهترئ${load('brickDone',false)?' ✓':' · 75 <i class="coin"></i>'}</button><button ${load('brickDone',false)?'':'disabled'} onclick="brickMode(2)">${load('brickDone',false)?'':'🔒 '}المرحلة 2 · الخشب البني${load('brick2Done',false)?' ✓':' · 120 <i class="coin"></i>'}</button><button class="go" onclick="home()">رجوع</button></div>`)}
+const HADITH={1:{p:75,k:'brickDone'},2:{p:120,k:'brick2Done',who:'عن عبد الله بن مسعود رضي الله عنه قال:',text:'سورة تبارك هي المانعة من عذاب القبر',src:'(صحيح الجامع-3643)<br>المحدث: الألباني',sharh:'سورة تبارك هي نفسها سورة الملك، والمقصود بأنها "مانعة" أي أنها تحمي وتشفع لصاحبها الذي يداوم على قراءتها والعمل بها وتدبر معانيها كل ليلة.'}};
+function stageWin(n=1){const h=HADITH[n],first=!load(h.k,false);if(first){save(h.k,true);bank+=h.p;save('coins',bank);send();beep(1400)}
+ show(`<div class="card win"><h2>🎉 أتممت المرحلة ${n}</h2><div class="prize75">${first?'<i class="coin"></i> <b>+${h.p}</b> فضية':'استلمت جائزة هذه المرحلة من قبل'}</div>
+ <div class="hadith"><p>${h.who||'عن أبي هريرة رضي الله عنه قال:'}<br>قال رسول الله ﷺ</p><p class="matn">🔸{${h.text||'من قال: سبحان الله وبحمده، في يوم مائة مرة؛ حطت خطاياه وإن كانت مثل زبد البحر.'}}</p><small>[صحيح]<br>${h.src||'(صحيح البخاري-6405)<br>المحدث: البخاري'}</small></div>
  <button class="sharhBtn" onclick="$('sharh').hidden=!$('sharh').hidden">❖ شرح والفائدة</button>
- <div id="sharh" class="hadith" hidden><p>❖ شرح والفائدة: "زبد البحر" هو الرغوة البيضاء التي تطفو على سطح الماء وتدل على الكثرة الكاثرة، والمقصود بالخطايا هنا هي "الذنوب الصغائر" المتعلقة بحق الله تعالى.</p></div>
- <button onclick="brickMode()">إعادة المرحلة</button><button class="go" onclick="home()">رجوع</button></div>`)}
-function brickMode(){const wrap=document.createElement('div');wrap.id='bk';wrap.style.cssText='position:fixed;inset:0;z-index:50;background:linear-gradient(#2a1c10,#0e0a1f);touch-action:none';
+ <div id="sharh" class="hadith" hidden><p>❖ شرح والفائدة: ${h.sharh||'"زبد البحر" هو الرغوة البيضاء التي تطفو على سطح الماء وتدل على الكثرة الكاثرة، والمقصود بالخطايا هنا هي "الذنوب الصغائر" المتعلقة بحق الله تعالى.'}</p></div>
+ <button onclick="brickMode(${n})">إعادة المرحلة</button><button class="go" onclick="home()">رجوع</button></div>`)}
+function brickMode(stage=1){const wrap=document.createElement('div');wrap.id='bk';wrap.style.cssText='position:fixed;inset:0;z-index:50;background:linear-gradient(#2a1c10,#0e0a1f);touch-action:none';
  wrap.innerHTML='<canvas style="width:100%;height:100%;display:block"></canvas><button style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;padding:6px 14px;border-radius:12px;font:inherit">خروج</button>';document.body.append(wrap);
  const cv=wrap.firstChild,g=cv.getContext('2d'),w=wrap.clientWidth,h=wrap.clientHeight,D=Math.min(1.5,devicePixelRatio||1);cv.width=w*D;cv.height=h*D;g.scale(D,D);
- const bw=(w-32)/3,bricks=[];for(let r=0;r<6;r++)for(let c=0;c<3;c++)bricks.push({x:10+c*(bw+6),y:90+r*30,w:bw,h:23,hp:(r+c)%3==0?2:1});
+ const two=stage==2,cols=two?5:3,bw=(w-20-(cols-1)*6)/cols,bricks=[];for(let r=0;r<(two?8:6);r++)for(let c=0;c<cols;c++)bricks.push({x:10+c*(bw+6),y:90+r*(two?25:30),w:bw,h:two?19:23,hp:(r+c)%3==0?2:1});
  let pad=w/2,lives=3,wide=0,balls=[],drops=[],last=0,state='wait';
  const newBall=()=>({x:pad,y:h-104,vx:(Math.random()<.5?-1:1)*170,vy:-320});
  const move=e=>{pad=Math.max(45,Math.min(w-45,e.clientX-wrap.getBoundingClientRect().left))};
- cv.onpointermove=move;cv.onpointerdown=e=>{move(e);if(state=='wait'){balls=[newBall()];state='play'}else if(state=='win'||state=='lose'){wrap.remove();brickMode()}};
+ cv.onpointermove=move;cv.onpointerdown=e=>{move(e);if(state=='wait'){balls=[newBall()];state='play'}else if(state=='win'||state=='lose'){wrap.remove();brickMode(stage)}};
  wrap.lastChild.onclick=()=>wrap.remove();
- function plank(b){g.fillStyle=b.hp>1?'#4e3b2a':'#7d6a52';g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,4);g.fill();g.strokeStyle='#2b1d10';g.lineWidth=2;g.stroke();
+ function plank(b){g.fillStyle=two?(b.hp>1?'#3a200e':'#6b3d1c'):b.hp>1?'#4e3b2a':'#7d6a52';g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,4);g.fill();g.strokeStyle='#2b1d10';g.lineWidth=2;g.stroke();
   g.lineWidth=1;g.beginPath();g.moveTo(b.x+6,b.y+8);g.lineTo(b.x+b.w*.45,b.y+6);g.moveTo(b.x+b.w*.4,b.y+17);g.lineTo(b.x+b.w-8,b.y+15);g.moveTo(b.x+b.w*.62,b.y);g.lineTo(b.x+b.w*.56,b.y+9);g.lineTo(b.x+b.w*.64,b.y+13);g.stroke();
   if(b.hp>1){g.fillStyle='#8d949e';g.fillRect(b.x+12,b.y,7,b.h);g.fillRect(b.x+b.w-19,b.y,7,b.h)}
   g.fillStyle='#d8c9a8';for(const nx of[5,b.w-5]){g.beginPath();g.arc(b.x+nx,b.y+b.h/2,2,0,7);g.fill()}}
@@ -917,12 +919,12 @@ function brickMode(){const wrap=document.createElement('div');wrap.id='bk';wrap.
     if(k){if(b.x<k.x||b.x>k.x+k.w)b.vx*=-1;else b.vy*=-1;beep(k.hp>1?250:800);if(--k.hp<=0){bricks.splice(bricks.indexOf(k),1);if(Math.random()<.25)drops.push({x:k.x+k.w/2,y:k.y,t:['↔️','⚪','❤️'][Math.floor(Math.random()*3)]})}}}
    for(const p of drops){p.y+=150*d;if(p.y>py-20&&p.y<py+20&&Math.abs(p.x-pad)<half+12){p.got=1;beep(1100);if(p.t=='↔️')wide=10;else if(p.t=='❤️')lives=Math.min(5,lives+1);else setTimeout(()=>{if(wrap.isConnected&&state=='play')balls.push(newBall())},1000)}}
    drops=drops.filter(p=>!p.got&&p.y<h);balls=balls.filter(b=>b.y<h+10);
-   if(!bricks.length){wrap.remove();stageWin();return}else if(!balls.length){drops=[];wide=0;state=--lives>0?'wait':'lose'}}
+   if(!bricks.length){wrap.remove();stageWin(stage);return}else if(!balls.length){drops=[];wide=0;state=--lives>0?'wait':'lose'}}
   g.clearRect(0,0,w,h);bricks.forEach(plank);
   g.save();g.translate(pad,py);g.scale(half/42,1);drawSkin(g,skin,0,0,32);g.restore();
   g.fillStyle='#fff';for(const b of state=='wait'?[{x:pad,y:py-22}]:balls){g.beginPath();g.arc(b.x,b.y,7,0,7);g.fill()}
   for(const p of drops)orb(p,now);g.textAlign='center';
-  g.font='bold 18px sans-serif';g.fillText('المرحلة 1 · '+'❤️'.repeat(Math.max(0,lives)),w/2,40);
+  g.font='bold 18px sans-serif';g.fillText('المرحلة '+stage+' · '+'❤️'.repeat(Math.max(0,lives)),w/2,40);
   if(state!='play'){g.font='bold 22px sans-serif';g.fillText(state=='wait'?'المس لإطلاق الكرة':state=='win'?'🎉 أتممت المرحلة! المس للإعادة':'انتهت المحاولة. المس للإعادة',w/2,h*.6)}
   requestAnimationFrame(frame)}
  requestAnimationFrame(frame)}
