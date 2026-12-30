@@ -223,10 +223,13 @@ h1{font-size:64px;color:#ffd23f;text-shadow:0 5px 0 #b3367a}h2{color:#ffd23f}
 .clRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#0005;margin:4px 0}#cl input{padding:10px;border-radius:10px;font:inherit;text-align:center;max-width:100%}
 .win{text-align:center}.win h2{font-size:23px;margin:0}.prize75{padding:9px;border-radius:14px;border:2px solid #c9d3e0;background:#0005;font-size:20px}.hadith{padding:10px 12px;border-radius:14px;border:1px solid #ffd23f77;background:#0004;font-size:14px;line-height:1.9}.hadith p{margin:2px 0}.hadith .matn{color:#ffe58a;font-size:15px}.hadith small{opacity:.8}.sharhBtn{align-self:center;padding:5px 16px!important;font-size:13px!important;border-radius:20px}
 .tr{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:6px 0;border-radius:16px;background:linear-gradient(90deg,#ffffff14,#0006);border:1px solid #ffffff22;text-align:start}.tr>b{min-width:28px;text-align:center}.tr>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tr>strong{color:#ffe58a}
-.tr.t0{border-color:#ffd23f;background:linear-gradient(90deg,#ffd23f44,#0006)}.tr.t1{border-color:#c9d3e0}.tr.t2{border-color:#cd7f32}.tr.me{outline:2px solid #3df5b0}
+.tr.t0{border-color:#ffd23f;background:linear-gradient(90deg,#ffd23f44,#0006)}.tr.t1{border-color:#c9d3e0}.tr.t2{border-color:#cd7f32}.tr.mine{outline:2px solid #3df5b0}
 .pic{position:relative;width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:#2a1c5e;border:2px solid #9d86ff;font-style:normal}.pic img{width:100%;height:100%;border-radius:50%}.pic .wr{position:absolute;inset:-7px;width:calc(100% + 14px);height:calc(100% + 14px)}.pic.bronze{border:4px solid #cd7f32}.prizes .pic{width:80px;height:80px}
 .card.big{width:min(96vw,460px);min-height:82dvh;max-height:92dvh;overflow:auto;box-sizing:border-box}.clHead{text-align:center;padding:12px;border-radius:18px;background:#0005;border:1px solid #9d86ff}.clHead h3{margin:0}.clHead .bar{height:10px;border-radius:8px;background:#fff2;overflow:hidden;margin:8px 0}.clHead .bar i{display:block;height:100%;background:#3df5b0}
 .ld{font-style:normal;font-size:11px;background:#e0143c;color:#fff;border-radius:8px;padding:1px 7px}
+.bTabs{grid-template-columns:repeat(3,1fr)!important}.rkn{font-style:normal;font-size:12px;color:#fff;background:#6a4fc0;border-radius:8px;padding:2px 7px;margin-inline-end:6px}
+.clBar{display:flex;gap:10px;margin-bottom:8px}.clBar .rnd:last-child{margin-inline-start:auto!important}.card .clBar .rnd{position:relative;width:46px!important;height:46px;flex:none;padding:0!important;margin:0;border-radius:50%;display:grid;place-items:center;font-size:20px;background:#3a2580;color:#fff;border:2px solid #9d86ff;box-shadow:none}.rnd svg{width:24px;height:24px}.rnd s{position:absolute;bottom:-4px;left:-4px;font-size:14px;text-decoration:none}
+#cl .tr{padding:6px 10px;margin:4px 0;font-size:14px}#cl .tr .pic{width:30px;height:30px}
 </style>
 </head>
 <body>
@@ -601,6 +604,12 @@ function applySave(d){
   if(d.blueOwn){blueOwn=true;save('blueOwn',true)}
   if(d.blueOn){blueOn=true;save('blueOn',true)}
 }
+const devId=()=>{let d=load('dev',null);if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);save('dev',d)}return d};
+// آخر جهاز كتب الرصيد هو المرجع، فلا يعود ما أُنفق
+function mergeSave(cloud,uid){const dev=devId(),mine=[bank,goldBank,load('inv',0)],seen=load('syncedUid',null)===uid;
+ applySave(cloud);let w=null;
+ if(cloud.dev===dev)w=mine;else if(cloud.dev&&seen)w=[Number(cloud.coins)||0,Number(cloud.gold)||0,Number(cloud.inv)||0];
+ if(w){[bank,goldBank]=w;save('coins',bank);save('gold',goldBank);save('inv',w[2])}}
 async function syncCloud(user){
   const u=user||(window.firebase&&firebase.apps.length?firebase.auth().currentUser:null);
   if(!u)return false;
@@ -608,14 +617,16 @@ async function syncCloud(user){
   const ref=db.doc('players/'+u.uid);
   const snap=await ref.get();
   const cloud=snap.exists?snap.data():{};
-  applySave(cloud);
+  mergeSave(cloud,u.uid);
   const merged=exportSave();
+  merged.dev=devId();
   merged.name=pname||acct||cloud.name||'لاعب';
   merged.updatedAt=firebase.firestore.FieldValue.serverTimestamp();
   await ref.set(merged,{merge:true});
+  save('syncedUid',u.uid);
   if(best>0){
     await db.doc('scores/'+u.uid).set({name:merged.name,score:best},{merge:true});
-    await db.doc('scores/'+u.uid).set({combo:load('combos',[])[0]||0,level:load('bestLvl',0),silver:bank,gold:goldBank,av:avatar,ring:bronzeOn&&bronzeOwn()?'bronze':hasFrame()?'sakura':''},{merge:true}).catch(()=>{});
+    await db.doc('scores/'+u.uid).set({combo:load('combos',[])[0]||0,level:load('bestLvl',0),silver:bank,gold:goldBank,rk:total,wk,av:avatar,ring:bronzeOn&&bronzeOwn()?'bronze':hasFrame()?'sakura':''},{merge:true}).catch(()=>{});
   }
   return true;
 }
@@ -666,7 +677,7 @@ function editName(t=pTab){pTab=t;show(`<div class="card"><h2>البروفايل<
  <button class="${hasFrame()?'on':''}${owned.includes(7)?'':' no'}" ${owned.includes(7)?'onclick="setRing(true)"':'disabled'}><img class="thumb" src="${ring()}" alt=""><span>ساكورا</span><small>${hasFrame()?'✓ مختار':owned.includes(7)?'اختر':'🔒 تُفتح بالكود'}</small></button></div>`}
  <button class="go" onclick="home()">رجوع</button></div>`);$('nm').value=pname}
 let bTab='score';
-function records(t=bTab){bTab=t;show(`<div class="card"><h2>🏆 أفضل 100</h2><div class="bTabs">${[['score','النقاط'],['combo','الكومبو'],['level','المستوى'],['silver','الفضة'],['gold','الذهب']].map(a=>`<button class="${a[0]==t?'on':''}" onclick="records('${a[0]}')">${a[1]}</button>`).join('')}</div>
+function records(t=bTab){bTab=t;show(`<div class="card"><h2>🏆 أفضل 100</h2><div class="bTabs">${[['score','النقاط'],['combo','الكومبو'],['level','المستوى'],['silver','الفضة'],['gold','الذهب'],['rk','التصنيف']].map(a=>`<button class="${a[0]==t?'on':''}" onclick="records('${a[0]}')">${a[1]}</button>`).join('')}</div>
  <small>يظهر اسمك ونتيجتك للاعبين الآخرين</small>
  <div id="list">جارٍ التحميل</div><button class="go" onclick="home()">رجوع</button></div>`);board()}
 async function join(){const v=$('nm').value.trim();pname=v;save('name',v);const n=await net;
@@ -679,8 +690,8 @@ async function board(){const el=$('list');if(!el)return;const n=await net;
   el.textContent=q.docs.length?'':'لا توجد نتائج بعد';
   q.docs.forEach((d,i)=>{const v=d.data(),row=document.createElement('div');row.className='row';
    if(d.id===n.id)row.style.border='2px solid #ffd23f';
-   row.className='tr'+(i<3?' t'+i:'')+(d.id===n.id?' me':'');const name=String(v.name||'لاعب').slice(0,24);
-   row.innerHTML=`<b>${['🥇','🥈','🥉'][i]||i+1}</b>${pic(v.av,v.ring)}<span>${safe(name)}</span><strong>${Number(v[bTab]||0)||0}</strong>`;
+   row.className='tr'+(i<3?' t'+i:'')+(d.id===n.id?' mine':'');const name=String(v.name||'لاعب').slice(0,24);
+   if(bTab==='rk'&&v.wk!==wk)return;row.innerHTML=`<b>${['🥇','🥈','🥉'][i]||i+1}</b>${pic(v.av,v.ring)}<span>${safe(name)}</span><strong>${bTab==='rk'?`<em class="rkn">🏅 ${safe(String(rank(Number(v.rk)||0)).replace(' 🔥',''))}</em>`:''}${Number(v[bTab]||0)||0}</strong>`;
    if(d.id!==n.id)row.onclick=()=>friendBox(d.id,name,v.av,v.ring);
    el.append(row)})}catch(e){el.textContent='تعذر تحميل اللوحة. أعد المحاولة لاحقًا.'}}
 const special=v=>({10000:boss,7500:king,6000:history,4000:giant,3000:legend})[ranks.filter(r=>v>=r[0]).pop()[0]]||'';
@@ -807,24 +818,35 @@ async function clan(){myClan=null;show(`<div class="card big"><h2>🛡️ الك
  const el=$('cl'),u=fbUser();
  if(!u){el.innerHTML='<p>سجّل الدخول أولًا</p><button onclick="account()">👤 حسابي</button>';return}
  try{const q=await firebase.firestore().collection('clans').limit(100).get(),all=q.docs.map(d=>({id:d.id,...d.data()})).filter(c=>Object.keys(c.members||{}).length),c=all.find(c=>c.members[u.uid]);
-  if(!c){el.innerHTML=`<input id="clName" maxlength="16" placeholder="اسم كلانك"><button onclick="clanMake()">إنشاء كلان</button>${all.map(c=>{const k=Object.keys(c.members).length,m=clanCap(c.total||0);return`<div class="tr"><span>${safe(c.name)} · مستوى ${clanLv(c.total||0)} · ${k}/${m}</span><button ${k>=m?'disabled':''} onclick="clanJoin('${c.id}')">${k>=m?'ممتلئ':'انضمام'}</button></div>`}).join('')}`;return}
+  if(!c){el.innerHTML=`<button onclick="clanTop()">🏆 توب الكلانات</button><input id="clName" maxlength="16" placeholder="اسم كلانك"><button onclick="clanMake()">إنشاء كلان · 10000 فضية أو 2500 ذهبية</button>${all.map(c=>{const k=Object.keys(c.members).length,m=clanCap(c.total||0);return`<div class="tr"><span>${safe(c.name)} · مستوى ${clanLv(c.total||0)} · ${k}/${m}</span><button ${k>=m?'disabled':''} onclick="clanJoin('${c.id}')">${k>=m?'ممتلئ':'انضمام'}</button></div>`}).join('')}`;return}
   myClan=c;const t=c.total||0,lv=clanLv(t),next=[10000,50000][lv-1],lead=c.members[c.leader]?c.leader:null,boss=lead===u.uid,p=c.pts||{};
   const list=Object.entries(c.members).sort((a,b)=>(p[b[0]]||0)-(p[a[0]]||0));
-  el.innerHTML=`<div class="clHead"><h3>${safe(c.name)}</h3><b>المستوى ${lv}</b> · ${list.length}/${clanCap(t)}<div class="bar"><i style="width:${next?Math.min(100,t/next*100):100}%"></i></div><small>${next?`${t} / ${next} نقطة`:`${t} نقطة · المستوى الأقصى`}</small></div>
-  ${list.map(([id,n],i)=>`<div class="tr ${id===u.uid?'me':''}" ${boss&&id!==u.uid?`onclick="kickBox(${i})"`:''} data-id="${id}"><b>${i+1}</b><span>${safe(n)} ${id===lead?'<em class="ld">القائد</em>':''}</span><strong>${p[id]||0}</strong></div>`).join('')}
-  ${!lead?'<button onclick="clanLead()">أنا القائد</button>':''}${lv>=2?'<button class="claim" onclick="clanShop()">🏪 متجر الكلان</button>':'<button disabled>🔒 المتجر في المستوى 2</button>'}<button onclick="clanLeave()">مغادرة الكلان</button>`}
+  el.innerHTML=`<div class="clBar"><button class="rnd" onclick="${lv>=2?'clanShop()':'clanLocked()'}" aria-label="متجر الكلان">🏪${lv<2?'<s>🔒</s>':''}</button><button class="rnd" onclick="clanTop()" aria-label="توب الكلانات">🏆</button><button class="rnd" onclick="clanLeave()" aria-label="مغادرة الكلان"><svg viewBox="0 0 32 32"><path d="M5 4h13v24H5z" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M5 4l9 4v24l-9-4z" fill="#ffd23f"/><path d="M17 16h11m-5-5 5 5-5 5" fill="none" stroke="#ff6b81" stroke-width="3"/></svg></button></div><div class="clHead"><h3>${safe(c.name)}</h3><b>المستوى ${lv}</b> · ${list.length}/${clanCap(t)}<div class="bar"><i style="width:${next?Math.min(100,t/next*100):100}%"></i></div><small>${next?`${t} / ${next} نقطة`:`${t} نقطة · المستوى الأقصى`}</small></div>
+  ${list.map(([id,n],i)=>`<div class="tr ${id===u.uid?'mine':''}" ${boss&&id!==u.uid?`onclick="kickBox(${i})"`:''} data-id="${id}"><b>${i+1}</b><i class="pic" data-u="${safe(id)}">◆</i><span>${safe(n)} ${id===lead?'<em class="ld">القائد</em>':''}</span><strong>${p[id]||0}</strong></div>`).join('')}
+  ${!lead?'<button onclick="clanLead()">أنا القائد</button>':''}`;
+  el.querySelectorAll('.pic[data-u]').forEach(x=>firebase.firestore().doc('scores/'+x.dataset.u).get().then(d=>{const v=d.data();if(v)x.outerHTML=pic(v.av,v.ring)}).catch(()=>{}))}
  catch(e){el.textContent='تعذر فتح الكلان. تأكد من نشر قواعد الكلان الجديدة.'}}
 async function clanDo(f){try{await f(firebase.firestore(),fbUser().uid)}catch(e){say2('تعذر تنفيذ الطلب')}clan()}
 const clanRef=()=>firebase.firestore().doc('clans/'+myClan.id),gone=()=>firebase.firestore.FieldValue.delete();
-function clanMake(){const n=$('clName').value.trim();if(!n)return say2('اكتب اسم الكلان');clanDo((db,id)=>db.collection('clans').add({name:n.slice(0,16),members:{[id]:clanName()},leader:id,pts:{},total:0}))}
 function clanJoin(c){clanDo((db,id)=>db.runTransaction(async t=>{const r=db.doc('clans/'+c),d=(await t.get(r)).data();if(Object.keys(d.members).length>=clanCap(d.total||0))throw 0;t.update(r,{['members.'+id]:clanName()})}))}
 function clanLeave(){const o=popup('<h3>هل تريد مغادرة الكلان؟</h3><button class="claim">مغادرة</button>');o.querySelector('.claim').onclick=()=>clanDo((db,id)=>clanRef().update({['members.'+id]:gone()}))}
 function clanLead(){clanDo((db,id)=>clanRef().update({leader:id}))}
 function kickBox(i){const row=$('cl').querySelectorAll('.tr')[i],id=row.dataset.id,n=safe(myClan.members[id]),o=popup(`<h3>${n}</h3><button class="claim">طرد</button>`);
  o.querySelector('.claim').onclick=()=>{o.remove();const q=popup(`<h3>هل أنت متأكد من طرد هذا العضو؟</h3><p>${n}</p><button class="claim">نعم، اطرده</button>`);q.querySelector('.claim').onclick=()=>clanDo(()=>clanRef().update({['members.'+id]:gone()}))}}
+const clanLocked=()=>popup('<h3>🔒 المتجر مقفل</h3><p>يجب أن يصل الكلان إلى المستوى 2 (10000 نقطة)</p>');
+async function clanTop(){show(`<div class="card big"><h2>🏆 توب الكلانات</h2><div id="ct">جارٍ التحميل</div><button class="go" onclick="clan()">رجوع</button></div>`);const el=$('ct');
+ try{const q=await firebase.firestore().collection('clans').limit(100).get(),all=q.docs.map(d=>d.data()).filter(c=>Object.keys(c.members||{}).length).sort((a,b)=>(b.total||0)-(a.total||0));
+  el.innerHTML=all.map((c,i)=>`<div class="tr ${i<3?'t'+i:''}"><b>${['🥇','🥈','🥉'][i]||i+1}</b><span>${safe(c.name)}<small> · مستوى ${clanLv(c.total||0)} · ${Object.keys(c.members).length}/${clanCap(c.total||0)}</small></span><strong>${c.total||0}</strong></div>`).join('')||'لا توجد كلانات بعد'}
+ catch(e){el.textContent='تعذر تحميل الكلانات'}}
 function clanShop(){const has=owned.includes(4);show(`<div class="card big"><h2>🏪 متجر الكلان</h2>${wallet()}<canvas id="rb" width="300" height="120"></canvas><b>سكن قوس قزح</b><button class="claim" ${has?'disabled':''} onclick="buyRainbow()">${has?'✓ تملكه':'شراء بـ 5000 <i class="coin au"></i>'}</button><button class="go" onclick="clan()">رجوع</button></div>`);drawSkin($('rb').getContext('2d'),4,150,60,70)}
 function buyRainbow(){if(owned.includes(4))return;if(goldBank<5000)return say2(`تحتاج ${5000-goldBank} ذهبية`);const o=popup('<h3>تأكيد الشراء بـ 5000 ذهبية؟</h3><button class="claim">شراء</button>');
- o.querySelector('.claim').onclick=()=>{goldBank-=5000;save('gold',goldBank);owned=[...owned,4];save('owned',owned);send();beep(1400);clanShop()}}
+ o.querySelector('.claim').onclick=()=>{goldBank-=5000;save('gold',goldBank);owned=[...owned,4];save('owned',owned);payCloud().then(send);beep(1400);clanShop()}}
+const payCloud=()=>{const u=fbUser();return u?firebase.firestore().doc('players/'+u.uid).set({coins:bank,gold:goldBank,dev:devId()},{merge:true}).catch(()=>{}):Promise.resolve()};
+function clanMake(){const n=$('clName').value.trim();if(!n)return say2('اكتب اسم الكلان');
+ const o=popup(`<h3>إنشاء «${safe(n.slice(0,16))}»</h3><p>اختر طريقة الدفع</p><button class="claim" data-c="s">10000 <i class="coin"></i> فضية</button><button class="claim" data-c="g">2500 <i class="coin au"></i> ذهبية</button>`);
+ o.querySelectorAll('.claim').forEach(b=>b.onclick=async()=>{const g=b.dataset.c==='g',price=g?2500:10000,have=g?goldBank:bank;if(have<price)return say2(`تحتاج ${price-have} ${g?'ذهبية':'فضية'}`);o.remove();
+  try{await firebase.firestore().collection('clans').add({name:n.slice(0,16),members:{[fbUser().uid]:clanName()},leader:fbUser().uid,pts:{},total:0})}catch(e){return say2('تعذر إنشاء الكلان')}
+  if(g){goldBank-=price;save('gold',goldBank)}else{bank-=price;save('coins',bank)}await payCloud();clan()})}
 function clanPoints(v){const u=fbUser();if(!u||!v)return;const db=firebase.firestore(),F=firebase.firestore.FieldValue;
  db.collection('clans').where('members.'+u.uid,'>','').limit(1).get().then(q=>q.docs[0]&&q.docs[0].ref.update({['pts.'+u.uid]:F.increment(v),total:F.increment(v)})).catch(()=>{})}
 function brickStages(){show(`<div class="card"><h2>🚀 الطور الثاني</h2><button onclick="brickMode()">المرحلة 1 · الخشب المهترئ${load('brickDone',false)?' ✓':' · 75 <i class="coin"></i>'}</button><button disabled>🔒 المرحلة 2 · قريبًا إن شاء الله</button><button class="go" onclick="home()">رجوع</button></div>`)}
