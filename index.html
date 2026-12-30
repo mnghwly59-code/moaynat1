@@ -603,7 +603,7 @@ function applySave(d){
   const inv=Math.max(load('inv',0),Number(d.inv)||0);save('inv',inv);
   owned=[...new Set([...(owned||[]),...(Array.isArray(d.owned)?d.owned:[])])];save('owned',owned);
   if(typeof d.skin==='number'&&unlocked(d.skin)){skin=d.skin;save('skin',skin)}
-  if(d.avatar!==undefined){avatar=d.avatar;save('avatar',avatar)}
+  if(d.avatar!=null&&load('avatar',null)===null){avatar=d.avatar;save('avatar',avatar)}
   if(d.name&&!pname){pname=String(d.name).slice(0,16);save('name',pname)}
   ups={...(ups||{}),...(d.helperUps||{})};save('helperUps',ups);
   if(d.skinUps){skinUps=d.skinUps;save('skinUps',skinUps)}
