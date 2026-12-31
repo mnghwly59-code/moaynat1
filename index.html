@@ -384,7 +384,7 @@ function fire(on,preview){try{if(fireSrc){fireSrc.stop();fireSrc=null}if(!on||(s
  const g=fireGain=ac.createGain();g.gain.value=fireVol/100*.8;fireSrc=ac.createBufferSource();fireSrc.buffer=fireBuf;fireSrc.loop=true;fireSrc.connect(g).connect(ac.destination);fireSrc.start()}catch(e){}}
 function beep(f){if(!sound||!vol)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=vol/100*.3;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.09)}catch(e){}}
 let fx=[],armor=0,combo=0,shield=0,slow=0,shake=0,tx=0,note='',noteT=0;
-const level=()=>1+Math.floor(score/25),mult=()=>Math.min(3,1+Math.floor(combo/5));
+let bossPts=0;const level=()=>1+Math.floor((score-bossPts)/25),mult=()=>Math.min(3,1+Math.floor(combo/5));
 let fs=0,fg=0;
 const cm=()=>combo>=50?6:combo>=40?5:combo>=30?4:combo>=20?3:combo>=10?2:combo>=5?1.5:1;
 const tasks={d:[['good','التقط 30 دائرة خضراء',30,'silver',15],['rounds','العب 3 أدوار',3,'silver',10],['gold','اجمع 5 عملات ذهبية',5,'gold',3],['combo','حقق كومبو 10',10,'silver',20]],
@@ -535,11 +535,11 @@ function spawn(){if(beast){items.push({x:30+Math.random()*(W-60),y:-20,k:'good'}
  if(++gc>=17){gc=0;if(Math.random()<.75)items.push({x:X(),y:-280,k:'gcoin'})}if(n%9==0&&Math.random()<.93)items.push({x:X(),y:-90,k:'coin'});
  if(++m>=(score>100?9:10)){const high=score>100;m=0;if(Math.random()<(high?.7:.65))items.push({x:X(),y:-160,k:'gem'})}}
 function burst(i,col){for(let j=0;j<10;j++)fx.push({x:i.x,y:i.y,vx:(Math.random()-.5)*300,vy:(Math.random()-.7)*300,a:.5,col})}
-function add(p){const l=level();score+=p;total+=p;save('total',total);if(total>=10000&&total-p<10000)crown();else if(total>=7500&&total-p<7500)crown(king);else if(total>=6000&&total-p<6000)crown(history);else if(total>=4000&&total-p<4000)crown(giant);else if(total>=3000&&total-p<3000)crown(legend);if(level()>l){say(`المستوى ${level()}!`);beep(1000)}}
+function add(p,boss){const l=level();score+=p;if(boss)bossPts+=p;total+=p;save('total',total);if(total>=10000&&total-p<10000)crown();else if(total>=7500&&total-p<7500)crown(king);else if(total>=6000&&total-p<6000)crown(history);else if(total>=4000&&total-p<4000)crown(giant);else if(total>=3000&&total-p<3000)crown(legend);if(level()>l){say(`المستوى ${level()}!`);beep(1000)}}
 function hit(i){i.dead=1;
  if(i.k=='bad'){if(shield>0){burst(i,'#38c8ff');beep(400);return}if(armor>0){armor--;burst(i,'#38c8ff');beep(400);say('الدرع صدّها');hud();return}lives--;combo=0;shake=.3;burst(i,'#ff3d6e');beep(150);navigator.vibrate?.(100);return}
  burst(i,cols[i.k]||'#ffd23f');beep(600+Math.min(combo,12)*50);
- if(cols[i.k]){if(beast)damage();const before=cm();combo++;topC=Math.max(topC,combo);quest('good',1);quest('combo',combo);if(cm()>before)say(`كومبو ×${cm()} نقاط وعملات`);if(++got%3==0)earn();fp+=cm();const p=Math.floor(fp);fp-=p;add(p)}
+ if(cols[i.k]){const boss=!!beast;if(boss)damage();const before=cm();combo++;topC=Math.max(topC,combo);quest('good',1);quest('combo',combo);if(cm()>before)say(`كومبو ×${cm()} نقاط وعملات`);if(++got%3==0)earn();fp+=cm();const p=Math.floor(fp);fp-=p;add(p,boss)}
  else if(i.k=='coin')earn();
  else if(i.k=='gem'||i.k=='gcoin')earnGold();
  else if(i.k=='chest'){save('inv',load('inv',0)+1);say('📦 الصندوق في المخزن');beep(1100)}
@@ -579,7 +579,7 @@ var beatErr='';function beat(){const u=fbUser();if(u&&!document.hidden)firebase.
 setInterval(beat,60000);document.addEventListener('visibilitychange',beat);
 function seenText(t){if(!t)return'آخر ظهور: غير معروف';const m=Math.floor((Date.now()-t)/60000);if(m<3)return'<i class="onl"></i>متصل';if(LANG=='en')return'Last seen '+(m<60?m+' min':m<1440?(m/60|0)+' h':(m/1440|0)+' d')+' ago';const[n,a,b,c]=m<60?[m,'دقيقة','دقيقتين','دقائق']:m<1440?[m/60|0,'ساعة','ساعتين','ساعات']:[m/1440|0,'يوم','يومين','أيام'];return'آخر ظهور منذ '+(n==1?a:n==2?b:n+' '+(n<11?c:a))}
 function fillSeen(el){if(!window.firebase||!firebase.apps.length)return;el.querySelectorAll('[data-seen]').forEach(e=>firebase.firestore().doc('scores/'+e.dataset.seen).get().then(d=>{e.innerHTML=seenText(d.data()?.seen?.toMillis())}).catch(()=>{e.textContent='آخر ظهور: تعذر جلبه'}))}
-function startRun(use){armor=use?3:0;topC=0;slain5=false;cool=skin==0?0:16;shots=[];fires=[];loot=false;alive=0;coins=got=gold=m=fs=fg=fp=mg=gc=magnet=0;items=[];fx=[];score=0;lives=3+(skin==5&&strong()?1+load('woodHearts',0):0);n=0;t=0;combo=shield=slow=shake=noteT=0;beast=null;slain=false;slain15=false;tx=px=W/2;hud();resume()}
+function startRun(use){armor=use?3:0;topC=0;slain5=false;cool=skin==0?0:16;shots=[];fires=[];loot=false;alive=0;coins=got=gold=m=fs=fg=fp=mg=gc=magnet=0;items=[];fx=[];score=0;bossPts=0;lives=3+(skin==5&&strong()?1+load('woodHearts',0):0);n=0;t=0;combo=shield=slow=shake=noteT=0;beast=null;slain=false;slain15=false;tx=px=W/2;hud();resume()}
 const day=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5};
 const weekId=()=>Math.floor((day()-2)/7),daysLeft=()=>7-(day()-2)%7;
 let wk=load('week',null);
